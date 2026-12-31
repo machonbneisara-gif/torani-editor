@@ -14,19 +14,18 @@ A Word add-in: a "Proofread" button on Word's Home tab opens a Torani Editor pan
 
 Files: `word-addin/` (taskpane.html, taskpane.js, commands.html, assets/, manifest.template.xml, build.sh) plus the shared `msgs.js`, `rules.js`, `words.js`, `words.txt`.
 
-## Hosting: why it's needed and the best option
+## Hosting
 
-Microsoft requires an add-in's pane to load from a secure (https) website. It can't be served from claude.ai, because Word has to load Microsoft's Office script straight into the pane, and claude.ai pages run inside a protected frame.
+Microsoft requires an add-in's pane to load from a secure (https) website, so the add-in's files (the code and word list only, nothing of yours) live on GitHub Pages:
 
-**Recommended: GitHub Pages, in your own GitHub account.**
-- Free, https, and stays up with no upkeep.
-- Your Milon Torani download comes from GitHub, so your filter likely allows GitHub. It may still block the github.io pages address, which is worth a quick test.
-- The add-in's files would be public (the code and word list only, nothing of yours).
-- What I need from you: connect GitHub to Claude, and say yes to a new public repository (for example `torani-editor`). I'd create it, upload the files and turn on Pages. The address would be `https://<your-username>.github.io/torani-editor`.
+- Address: https://machonbneisara-gif.github.io/torani-editor/
+- Repository: machonbneisara-gif/torani-editor, branch `claude/github-pages-addin-qmz8zq`.
 
-Other options, if your filter blocks github.io:
-- **Cloudflare Pages** or **Netlify:** also free. You'd make an account and drag the folder onto their site; I'd prepare the folder.
-- **Your own website,** if you have one with https.
+Turning Pages on (once, on github.com, signed in as machonbneisara-gif):
+
+1. If the repository is private, open its Settings > General, scroll to "Danger Zone", click "Change visibility" and choose Public. (A free GitHub account can only serve Pages from a public repository.)
+2. Settings > Pages. Under "Build and deployment", Source: "Deploy from a branch". Branch: `claude/github-pages-addin-qmz8zq`, folder `/ (root)`. Click Save.
+3. After a minute or two, https://machonbneisara-gif.github.io/torani-editor/taskpane.html should open in your browser. If your web filter blocks github.io, the pane won't load in Word either; then Cloudflare Pages or Netlify are free alternatives.
 
 ## Loading it in Word (Windows, Word 2016 or later, or Microsoft 365)
 
