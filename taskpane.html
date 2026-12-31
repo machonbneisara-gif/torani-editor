@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torani Editor</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+:root{--bg:#ffffff;--soft-bg:#f5f4f0;--ink:#18202e;--soft:#5b6474;--faint:#8a92a1;--line:#e2e0da;--hover:#f1f0ec;
+  --navy:#13294b;--ok:#1f7a4d;--okb:#e5f4ec;--err:#c8372a;--sty:#2a63c9;--chk:#a86a12;--note:#6d7584;
+  --ed:'Frank Ruhl Libre','David','Times New Roman',serif;--ui:'Segoe UI','Heebo',Arial,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1f27;--soft-bg:#222733;--ink:#e6e9f0;--soft:#a3abbd;--faint:#7c8597;--line:#30384a;--hover:#262c39;--navy:#3a6ad8;--ok:#5fd39a;--okb:#12301f;--err:#ff7b6b;--sty:#86a9ff;--chk:#f0b65a;--note:#a0a8b8}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--ui);display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:transparent;border-radius:8px;min-height:36px;padding:0 12px}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #6f9cff;outline-offset:2px}
+[hidden]{display:none!important}
+.top{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--navy);color:#fff}
+.top img{width:24px;height:24px;border-radius:5px}
+.top h1{margin:0;font:700 17px/1.2 var(--ui);flex:1}
+.top button{color:#fff;min-height:30px;padding:0 8px;font-size:13px;border:1px solid rgba(255,255,255,.3)}
+.top button:hover{background:rgba(255,255,255,.12)}
+main{flex:1;overflow-y:auto;padding:12px 14px 20px}
+.primary{background:var(--navy);color:#fff;font-weight:600}
+.primary:hover{filter:brightness(1.15)}
+.primary:disabled{opacity:.5;cursor:default}
+.ghost{border:1px solid var(--line)}
+.ghost:hover{background:var(--hover)}
+.quiet{color:var(--soft);padding:0 8px}
+.quiet:hover{color:var(--ink);background:var(--hover)}
+.wide{display:block;width:100%;min-height:42px}
+.intro h2{margin:6px 0 4px;font-size:18px}
+.intro p{margin:0 0 14px;color:var(--soft)}
+.sum{display:flex;align-items:baseline;gap:6px;margin:4px 0 8px}
+.sum b{font-size:32px;line-height:1}
+.sum span{color:var(--soft)}
+.sum.ok b,.sum.ok span{color:var(--ok)}
+.sum button{margin-inline-start:auto;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.chips button{min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--soft);display:inline-flex;align-items:center;gap:5px}
+.chips button::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c,var(--faint))}
+.chips button[data-f=all]::before{display:none}
+.chips i{font-style:normal;font-weight:700;color:var(--ink)}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button.on i{color:var(--bg)}
+.k-error{--c:var(--err)}.k-style{--c:var(--sty)}.k-check{--c:var(--chk)}.k-note{--c:var(--note)}
+.card{border:1px solid var(--line);border-top:4px solid var(--c,var(--line));border-radius:12px;padding:12px 12px 10px;margin-bottom:10px}
+.ctop{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--soft)}
+.ctop .kind{font-weight:700;color:var(--c)}
+.ctop .pos{margin-inline-start:auto}
+.ctop button{min-height:28px;width:28px;padding:0;font-size:17px;color:var(--soft)}
+.ctop button:hover{background:var(--hover);color:var(--ink)}
+.ctx{margin:8px 0 2px;font:400 16px/1.6 var(--ed);color:var(--soft);unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
+.ctx mark{background:transparent;color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--c)}
+.sugg{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0 4px;font:500 18px/1.3 var(--ed)}
+.sugg .from{text-decoration:line-through;text-decoration-color:var(--err);color:var(--soft)}
+.sugg .to{background:var(--okb);color:var(--ok);padding:1px 8px;border-radius:6px;font-weight:700}
+.sugg .arrow{color:var(--faint);font-family:var(--ui);font-size:15px}
+.why{margin:4px 0 8px}
+.k-note .why{font:500 16px/1.5 var(--ed)}
+.more{margin:0 0 8px;font-size:13px;color:var(--soft)}
+.more summary{cursor:pointer;color:var(--sty);font-weight:600;min-height:28px;display:inline-flex;align-items:center}
+.more p{margin:4px 0 0}
+.cacts{display:flex;flex-wrap:wrap;gap:6px}
+.alts{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.alts button{text-align:start;font:500 15px/1.4 var(--ed);border:1px solid var(--line);padding:6px 10px}
+.alts button:hover{background:var(--hover)}
+.allk{margin-top:8px;width:100%;border:1px dashed var(--line);font-size:13px}
+.state{text-align:center;padding:18px 10px}
+.state svg{width:44px;height:44px;color:var(--ok)}
+.state h2{margin:6px 0 4px;font-size:18px}
+.state p{margin:0 0 10px;color:var(--soft)}
+details.all{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+details.all>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:600;color:var(--soft)}
+#list{list-style:none;margin:0;padding:0}
+#list button{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;width:100%;text-align:start;padding:6px 8px;min-height:0}
+#list button:hover,#list button.on{background:var(--hover)}
+#list .dot{width:7px;height:7px;border-radius:50%;background:var(--c);margin-top:8px}
+#list .w{font:500 15px/1.5 var(--ed);unicode-bidi:plaintext;overflow-wrap:anywhere}
+#list .w s{color:var(--soft);text-decoration-color:var(--err)}
+#list .w b{color:var(--ok)}
+#list .r{grid-column:2;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set h2{font-size:17px;margin:4px 0 8px}
+.set label.f{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-size:13px;color:var(--soft)}
+.set select{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:14px}
+.set .chk{display:flex;align-items:center;gap:8px;min-height:36px}
+.set .chk input{width:18px;height:18px;accent-color:var(--navy)}
+.set .ig{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+.set .credit{font-size:12px;color:var(--faint);margin-top:12px}
+.foot{font-size:12px;color:var(--faint);padding:6px 14px;border-top:1px solid var(--line)}
+#toast{position:fixed;left:10px;right:10px;bottom:10px;background:#18202e;color:#fff;padding:8px 12px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;font-size:13px}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="assets/icon-32.png" alt="">
+  <h1 id="h1">Torani Editor</h1>
+  <button id="langbtn" aria-label="Switch language">עברית</button>
+  <button id="setbtn">Settings</button>
+</header>
+<main id="main">
+  <section id="home">
+    <div class="intro" id="intro">
+      <h2 id="introH"></h2>
+      <p id="introP"></p>
+    </div>
+    <button class="primary wide" id="checkbtn" disabled></button>
+    <div id="results" hidden>
+      <div class="sum" id="sum"><b id="total"></b><span id="totlbl"></span><button class="ghost" id="recheck"></button></div>
+      <div class="chips" id="chips"></div>
+      <div id="cardbox"></div>
+      <button class="primary wide" id="fixall" hidden></button>
+      <details class="all" id="allbox" hidden><summary id="allsum"></summary><ol id="list"></ol></details>
+    </div>
+  </section>
+  <section class="set" id="settings" hidden>
+    <h2 id="setH"></h2>
+    <label class="f"><span id="lLang"></span><select id="optlang"><option value="en">English</option><option value="he">עברית</option></select></label>
+    <label class="f"><span id="lGm"></span><select id="optgm"></select></label>
+    <label class="f"><span id="lGr"></span><select id="optgr"></select></label>
+    <label class="f"><span id="lQs"></span><select id="optqs"></select></label>
+    <label class="f"><span id="lName"></span><select id="optname"></select></label>
+    <label class="f"><span id="lSound"></span><select id="optsound"></select></label>
+    <label class="chk"><input type="checkbox" id="optnotes"><span id="lNotes"></span></label>
+    <label class="chk"><input type="checkbox" id="optunknown"><span id="lUnknown"></span></label>
+    <div class="ig" id="mywords"></div>
+    <div class="ig" id="ignored"></div>
+    <p class="credit" id="credit"></p>
+    <button class="primary" id="setdone"></button>
+  </section>
+</main>
+<div class="foot" id="lexstat" role="status"></div>
+<div id="toast" role="status"></div>
+<script src="msgs.js"></script>
+<script src="rules.js"></script>
+<script src="words.js"></script>
+<script src="taskpane.js"></script>
+</body>
+</html>

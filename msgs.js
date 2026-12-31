@@ -1,0 +1,63 @@
+// Every reason and explanation the checks give, in English and Hebrew. Msgs.lang picks the language.
+const Msgs = (() => {
+  const q = s => `“${s}”`, hq = s => `״${s}״`;
+  const T = {
+    space: ['Extra space.', 'רווח מיותר.'],
+    spBefore: ['No space before a punctuation mark.', 'אין רווח לפני סימן פיסוק.'],
+    spAfter: ['Add a space after this mark.', 'חסר רווח אחרי סימן הפיסוק.'],
+    dbl: ['Doubled punctuation mark.', 'סימן פיסוק כפול.'],
+    ellipsis: ['An ellipsis has three dots.', 'שלוש נקודות, לא יותר.'],
+    twoMarks: ['Two marks side by side. Keep one.', 'שני סימני פיסוק צמודים. משאירים אחד.'],
+    brOpen: ['No space after an opening bracket.', 'אין רווח אחרי סוגריים פותחים.'],
+    brClose: ['No space before a closing bracket.', 'אין רווח לפני סוגריים סוגרים.'],
+    repeatOk: ['Repeated word. This can be intended, as in איש איש.', 'מילה כפולה. ייתכן שזה מכוון, כמו ״איש איש״.'],
+    repeat: ['Repeated word.', 'מילה כפולה.'],
+    finalMid: ['A final letter in the middle of a word.', 'אות סופית באמצע מילה.'],
+    finalEnd: ['A word ending needs the final letter.', 'בסוף מילה כותבים אות סופית.'],
+    gersh: [c => `Abbreviations use the mark ${c} (your setting).`, c => `בראשי תיבות כותבים ${c} (לפי ההגדרה שלך).`],
+    geresh: [c => `Shortened words use the mark ${c} (your setting).`, c => `בקיצור מילה כותבים ${c} (לפי ההגדרה שלך).`],
+    n15: ['If this is the number 15, it is written ט״ו.', 'אם זה המספר 15, כותבים ט״ו.'],
+    n16: ['If this is the number 16, it is written ט״ז.', 'אם זה המספר 16, כותבים ט״ז.'],
+    gershPos: ['In an abbreviation, the gershayim go before the last letter.', 'בראשי תיבות הגרשיים באים לפני האות האחרונה.'],
+    nameShort: ['You chose to write the Name shortened.', 'בחרתם לכתוב את השם בקיצור.'],
+    nameK: ['You chose to write this name with ק.', 'בחרתם לכתוב את השם בק׳.'],
+    god: ['You chose to write G-d.', 'בחרתם לכתוב G-d.'],
+    spellChosen: [k => `You chose the spelling ${q(k)}.`, k => `בחרתם בכתיב ${hq(k)}.`],
+    spellBoth: [(a, b) => `Both ${q(a)} and ${q(b)} appear. Keep one spelling.`, (a, b) => `מופיעים גם ${hq(a)} וגם ${hq(b)}. כדאי לבחור כתיב אחד.`],
+    ktiv: [(a, b) => `Both ${q(a)} and ${q(b)} appear. Keep one spelling.`, (a, b) => `מופיעים גם ${hq(a)} וגם ${hq(b)}. כדאי לבחור כתיב אחד.`],
+    an: ['Use “an” before a vowel sound.', 'באנגלית כותבים an לפני צליל של תנועה.'],
+    a: ['Use “a” before a consonant sound.', 'באנגלית כותבים a לפני עיצור.'],
+    capI: ['“I” is always a capital letter.', 'באנגלית I תמיד באות גדולה.'],
+    capSent: ['A new sentence starts with a capital letter.', 'משפט באנגלית מתחיל באות גדולה.'],
+    enSpell: ['English spelling.', 'שגיאת כתיב באנגלית.'],
+    dafLat: ['Other daf references here are written like 15b.', 'שאר ההפניות כאן כתובות כמו 15b.'],
+    dafHeb: ['Other references here spell out ע״א and ע״ב.', 'שאר ההפניות כאן כתובות עם ע״א וע״ב.'],
+    brNoPartner: ['This bracket has no matching bracket.', 'לסוגר הזה אין סוגר תואם.'],
+    brUnclosed: ['This bracket is opened but never closed.', 'הסוגריים נפתחו ולא נסגרו.'],
+    qUnclosed: ['This quotation is opened but never closed.', 'המירכאות נפתחו ולא נסגרו.'],
+    qNoOpen: ['This closing quotation mark has no opening one.', 'למירכאות הסוגרות אין פותחות.'],
+    qStyle: [(o, c) => `Quotations are written ${o}like this${c} (your setting).`, (o, c) => `ציטוטים כותבים ${o}כך${c} (לפי ההגדרה שלך).`],
+    abbr: [e => `Stands for: ${e}`, e => `פירוש: ${e}`],
+    gershMissing: [c => `This looks like the abbreviation ${c} without its gershayim.`, c => `נראה כמו ראשי התיבות ${c} בלי גרשיים.`],
+    typo: [c => `Not found in the Torah library. Did you mean ${c}?`, c => `המילה לא נמצאה בספרות התורנית. אולי ${c}?`],
+    split: [c => `Two words run together? ${c}`, c => `שתי מילים צמודות? ${c}`],
+    unknown: ['Not found in the Torah library. It may be a name, a modern word or a typo.', 'המילה לא נמצאה בספרות התורנית. אולי זה שם, מילה חדשה או טעות.'],
+    join: [j => `A stray space inside a word? ${j}`, j => `רווח מיותר באמצע מילה? ${j}`],
+    kbHe: [e => `Typed with the Hebrew keyboard on? In English this reads: ${e}`, e => `הוקלד במקלדת עברית? באנגלית זה: ${e}`],
+    kbEn: [h => `Typed with the English keyboard on? In Hebrew this reads: ${h}`, h => `הוקלד במקלדת אנגלית? בעברית זה: ${h}`],
+    // Explanations: why the two spellings differ, and which to use.
+    whySound: [(a, b) => `${q(a)} follows Ashkenazi pronunciation, where a ת without a dot is read as s. ${q(b)} follows Sephardi and modern Israeli pronunciation. Both are correct: use the one your readers expect, the same way throughout.`,
+      (a, b) => `${hq(a)} לפי ההגייה האשכנזית, שבה ת רפה נהגית s. ${hq(b)} לפי ההגייה הספרדית והישראלית. שתיהן נכונות: בוחרים את מה שהקוראים מצפים לו, ושומרים עליו לאורך כל הטקסט.`],
+    whyH: [(a, b) => `The final h in ${q(a)} stands for the Hebrew ה. Both spellings are common; ${q(a)} is more usual in Torah writing.`, (a, b) => `ה־h בסוף ${hq(a)} מייצגת את ה״א שבסוף המילה. שני הכתיבים מקובלים, ${hq(a)} נפוץ יותר בכתיבה תורנית.`],
+    whyStd: [(a, b) => `${q(a)} is the standard English spelling; ${q(b)} is a less common variant.`, (a, b) => `${hq(a)} הוא הכתיב המקובל באנגלית, ${hq(b)} פחות נפוץ.`],
+    whyApos: [(a, b) => `The apostrophe in ${q(b)} marks the ע. Both are used; ${q(a)} is simpler.`, (a, b) => `הגרש ב־${hq(b)} מסמן את העי״ן. שניהם מקובלים, ${hq(a)} פשוט יותר.`],
+    whyGemara: [(a, b) => `${q(a)} is the usual spelling. ${q(b)} reflects one Ashkenazi pronunciation.`, (a, b) => `${hq(a)} הוא הכתיב הרגיל. ${hq(b)} משקף הגייה אשכנזית מסוימת.`],
+    whyChanukah: [(a, b) => `${q(a)} is usual in Torah writing; ${q(b)} is common in general English.`, (a, b) => `${hq(a)} מקובל בכתיבה תורנית, ${hq(b)} נפוץ באנגלית כללית.`],
+    whyHashem: [(a, b) => `Both are common. ${q(b)} stresses that it means “the Name”. Pick one and keep it.`, (a, b) => `שניהם נפוצים. ${hq(b)} מדגיש שהכוונה ל״השם״. בוחרים אחד ושומרים עליו.`],
+    whyKtiv: [(full, short, nf, ns) => `${q(full)} is the full spelling (כתיב מלא, with an extra ו or י, as in modern Hebrew); ${q(short)} is the classic spelling (כתיב חסר) of the sources.${nf != null ? ` In the Torah library ${q(nf >= ns ? full : short)} is the more common form (${Math.max(nf, ns).toLocaleString()} against ${Math.min(nf, ns).toLocaleString()}).` : ''}`,
+      (full, short, nf, ns) => `${hq(full)} בכתיב מלא (עם ו או י נוספת, כמו בעברית של היום), ${hq(short)} בכתיב חסר, כמו בספרים.${nf != null ? ` בספרות התורנית ${hq(nf >= ns ? full : short)} נפוץ יותר (${Math.max(nf, ns).toLocaleString()} מול ${Math.min(nf, ns).toLocaleString()}).` : ''}`]
+  };
+  const api = { lang: 'he', say(id, ...a) { const t = T[id]; if (!t) return id; const v = t[api.lang === 'en' ? 0 : 1]; return typeof v === 'function' ? v(...a) : v; } };
+  return api;
+})();
+if (typeof module !== 'undefined') module.exports = Msgs;

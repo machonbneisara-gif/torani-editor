@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
+  <Id>9f110306-6c45-4f28-a1db-e8328be0ac63</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Torani Editor</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Torani Editor">
+    <Override Locale="he-IL" Value="עורך תורני"/>
+  </DisplayName>
+  <Description DefaultValue="Proofreads Torah writing in Hebrew and English: typos checked against the Torah library, final letters, gershayim, quotes, punctuation and consistent spelling.">
+    <Override Locale="he-IL" Value="הגהה לכתיבה תורנית בעברית ובאנגלית: שגיאות הקלדה מול הספרות התורנית, אותיות סופיות, גרשיים, מירכאות, פיסוק ואחידות בכתיב."/>
+  </Description>
+  <IconUrl DefaultValue="https://machonbneisara-gif.github.io/torani-editor/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://machonbneisara-gif.github.io/torani-editor/assets/icon-64.png"/>
+  <SupportUrl DefaultValue="https://machonbneisara-gif.github.io/torani-editor/taskpane.html"/>
+  <AppDomains>
+    <AppDomain>https://machonbneisara-gif.github.io</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Document"/>
+  </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.3">
+      <Set Name="WordApi" MinVersion="1.3"/>
+    </Sets>
+  </Requirements>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://machonbneisara-gif.github.io/torani-editor/taskpane.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Document">
+        <DesktopFormFactor>
+          <FunctionFile resid="Commands.Url"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="Torani.Group">
+                <Label resid="Group.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16"/>
+                  <bt:Image size="32" resid="Icon.32"/>
+                  <bt:Image size="80" resid="Icon.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="Torani.Open">
+                  <Label resid="Button.Label"/>
+                  <Supertip>
+                    <Title resid="Button.Label"/>
+                    <Description resid="Button.Tip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16"/>
+                    <bt:Image size="32" resid="Icon.32"/>
+                    <bt:Image size="80" resid="Icon.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>ToraniEditorPane</TaskpaneId>
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16" DefaultValue="https://machonbneisara-gif.github.io/torani-editor/assets/icon-16.png"/>
+        <bt:Image id="Icon.32" DefaultValue="https://machonbneisara-gif.github.io/torani-editor/assets/icon-32.png"/>
+        <bt:Image id="Icon.80" DefaultValue="https://machonbneisara-gif.github.io/torani-editor/assets/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Commands.Url" DefaultValue="https://machonbneisara-gif.github.io/torani-editor/commands.html"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://machonbneisara-gif.github.io/torani-editor/taskpane.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="Group.Label" DefaultValue="Torani Editor">
+          <bt:Override Locale="he-IL" Value="עורך תורני"/>
+        </bt:String>
+        <bt:String id="Button.Label" DefaultValue="Proofread">
+          <bt:Override Locale="he-IL" Value="הגהה"/>
+        </bt:String>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="Button.Tip" DefaultValue="Open the Torani Editor pane to proofread this document.">
+          <bt:Override Locale="he-IL" Value="פתיחת חלונית העורך התורני להגהת המסמך."/>
+        </bt:String>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>
