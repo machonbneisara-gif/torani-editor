@@ -3,7 +3,7 @@
   const $ = s => document.querySelector(s);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const UI = {
-    title: ['MBS Torani Magiah', 'מגיה תורני MBS'], tagline: ['A project of Machon Bnei Sara', 'פרויקט של מכון בני שרה'], maker: ['MBS Torani Magiah is part of the MBS suite, a project of Machon Bnei Sara.', 'מגיה תורני הוא חלק מחבילת MBS, פרויקט של מכון בני שרה.'],
+    title: ['MBS Torani Magiah', 'מגיה תורני MBS'], tagline: ['A project of Machon Bnei Sara', 'פרויקט של מכון בני שרה'], maker: ['MBS Torani Magiah is part of the MBS suite. A project of Machon Bnei Sara.', 'מגיה תורני הוא חלק מחבילת MBS. פרויקט של מכון בני שרה.'], aboutH: ['About', 'אודות'],
     switchTo: ['עברית', 'English'],
     settings: ['Settings', 'הגדרות'],
     introH: ['Proofread this document', 'הגהה למסמך הזה'],
@@ -64,7 +64,7 @@
   function applyLang() {
     Msgs.lang = opts.lang === 'he' ? 'he' : 'en';
     document.documentElement.lang = Msgs.lang; document.documentElement.dir = Msgs.lang === 'he' ? 'rtl' : 'ltr';
-    $('#h1').textContent = t('title'); $('#tagline').textContent = t('tagline'); $('#maker').textContent = t('maker'); $('#langbtn').textContent = t('switchTo'); $('#setbtn').textContent = t('settings');
+    $('#h1').textContent = t('title'); $('#tagline').textContent = t('tagline'); $('#maker').textContent = t('maker'); $('#aboutH').textContent = t('aboutH'); $('#langbtn').textContent = t('switchTo'); $('#setbtn').textContent = t('settings');
     $('#introH').textContent = t('introH'); $('#introP').textContent = t('introP');
     $('#checkbtn').textContent = Words.ready ? t('check') : t('waitWords');
     $('#recheck').textContent = t('recheck'); $('#setH').textContent = t('setH'); $('#setdone').textContent = t('done');
@@ -249,7 +249,7 @@
   // ---- start ----
   function start(host) {
     inWord = host === 'Word';
-    if (!opts.lang) opts.lang = /^he/i.test((window.Office && Office.context && Office.context.displayLanguage) || navigator.language || '') ? 'he' : 'en';
+    if (!opts.lang) opts.lang = 'en';
     applyLang();
     if (!inWord) { $('#introP').textContent = t('noWord'); }
     (async () => {

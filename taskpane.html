@@ -20,9 +20,10 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px soli
 [hidden]{display:none!important}
 .top{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--navy);color:#fff}
 .top img{width:30px;height:30px;border-radius:6px}
-.top h1{margin:0;font:700 17px/1.2 var(--ui);flex:1;display:flex;flex-direction:column;gap:2px}
-.top h1 small{font:400 11px/1.2 var(--ui);opacity:.75}
-.set .maker{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #e3e6ec;font-size:12px;color:var(--faint)}
+.top h1{margin:0;font:700 17px/1.2 var(--ui);flex:1}
+.foot .tagline{display:block;font-size:10.5px;opacity:.8;margin-top:2px}
+.set .abouth{font-size:14px;margin:16px 0 0;padding-top:12px;border-top:1px solid #e3e6ec}
+.set .maker{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;color:var(--faint)}
 .set .maker img{width:52px;height:52px;border-radius:6px}
 .top button{color:#fff;min-height:30px;padding:0 8px;font-size:13px;border:1px solid rgba(255,255,255,.3)}
 .top button:hover{background:rgba(255,255,255,.12)}
@@ -102,7 +103,7 @@ details.all>summary{cursor:pointer;min-height:36px;display:flex;align-items:cent
 <body>
 <header class="top">
   <img src="assets/icon-32.png" alt="">
-  <h1><span id="h1">MBS Torani Magiah</span><small id="tagline">A project of Machon Bnei Sara</small></h1>
+  <h1 id="h1">MBS Torani Magiah</h1>
   <button id="langbtn" aria-label="Switch language">עברית</button>
   <button id="setbtn">Settings</button>
 </header>
@@ -133,12 +134,13 @@ details.all>summary{cursor:pointer;min-height:36px;display:flex;align-items:cent
     <label class="chk"><input type="checkbox" id="optunknown"><span id="lUnknown"></span></label>
     <div class="ig" id="mywords"></div>
     <div class="ig" id="ignored"></div>
-    <div class="maker"><img src="assets/logo.png" alt="Machon Bnei Sara"><span id="maker"></span></div>
+    <h3 class="abouth" id="aboutH">About</h3>
+    <div class="maker"><img src="assets/mbs-logo.png" alt="Machon Bnei Sara"><span id="maker"></span></div>
     <p class="credit" id="credit"></p>
     <button class="primary" id="setdone"></button>
   </section>
 </main>
-<div class="foot" id="lexstat" role="status"></div>
+<div class="foot"><span id="lexstat" role="status"></span><span class="tagline" id="tagline">A project of Machon Bnei Sara</span></div>
 <div id="toast" role="status"></div>
 <script src="msgs.js"></script>
 <script src="rules.js"></script>
