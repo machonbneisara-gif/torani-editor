@@ -1,9 +1,9 @@
-// Torani Editor for Word: reads the document, lists each mark, and fixes it in place.
+// MBS Torani Magiah for Word (a project of Machon Bnei Sara): reads the document, lists each mark, and fixes it in place.
 (() => {
   const $ = s => document.querySelector(s);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const UI = {
-    title: ['Torani Editor', 'עורך תורני'],
+    title: ['MBS Torani Magiah', 'מגיה תורני MBS'], tagline: ['A project of Machon Bnei Sara', 'פרויקט של מכון בני שרה'], maker: ['MBS Torani Magiah is part of the MBS suite, a project of Machon Bnei Sara.', 'מגיה תורני הוא חלק מחבילת MBS, פרויקט של מכון בני שרה.'],
     switchTo: ['עברית', 'English'],
     settings: ['Settings', 'הגדרות'],
     introH: ['Proofread this document', 'הגהה למסמך הזה'],
@@ -64,7 +64,7 @@
   function applyLang() {
     Msgs.lang = opts.lang === 'he' ? 'he' : 'en';
     document.documentElement.lang = Msgs.lang; document.documentElement.dir = Msgs.lang === 'he' ? 'rtl' : 'ltr';
-    $('#h1').textContent = t('title'); $('#langbtn').textContent = t('switchTo'); $('#setbtn').textContent = t('settings');
+    $('#h1').textContent = t('title'); $('#tagline').textContent = t('tagline'); $('#maker').textContent = t('maker'); $('#langbtn').textContent = t('switchTo'); $('#setbtn').textContent = t('settings');
     $('#introH').textContent = t('introH'); $('#introP').textContent = t('introP');
     $('#checkbtn').textContent = Words.ready ? t('check') : t('waitWords');
     $('#recheck').textContent = t('recheck'); $('#setH').textContent = t('setH'); $('#setdone').textContent = t('done');

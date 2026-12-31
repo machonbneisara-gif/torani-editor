@@ -1,8 +1,8 @@
-# Torani Editor for Word: hosting and setup
+# MBS Torani Magiah for Word: hosting and setup
 
 ## What's built
 
-A Word add-in: a "Proofread" button on Word's Home tab opens a Torani Editor pane beside your document.
+A Word add-in: a "Proofread" button on Word's Home tab opens a MBS Torani Magiah pane beside your document.
 
 - English interface, with a switch to Hebrew (button at the top, or in Settings).
 - Settings for how abbreviations are written (״ Hebrew gershayim, " straight or ” curly), shortened words (׳ ' ’), and quotations (as written, "straight", “curly” or „low-high”). Quotations opened and never closed are always flagged.
@@ -36,7 +36,7 @@ Do this once, after the files are hosted and I've sent you `manifest.xml`.
 3. In Word: File > Options > Trust Center > Trust Center Settings… > Trusted Add-in Catalogs.
 4. Paste the network path into "Catalog Url", click "Add catalog", tick "Show in Menu", then OK twice.
 5. Close Word completely and open it again.
-6. Home > Add-ins (or Insert > My Add-ins) > Shared Folder > Torani Editor > Add.
+6. Home > Add-ins (or Insert > My Add-ins) > Shared Folder > MBS Torani Magiah > Add.
 7. A "Proofread" button appears on the Home tab. Click it to open the pane, then "Check document".
 
 If your My Add-ins window shows "Upload My Add-in", you can use that instead of steps 1–5: choose the manifest.xml file and click Upload.

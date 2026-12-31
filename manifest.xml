@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
   <Id>9f110306-6c45-4f28-a1db-e8328be0ac63</Id>
-  <Version>1.0.0.0</Version>
-  <ProviderName>Torani Editor</ProviderName>
+  <Version>1.0.1.0</Version>
+  <ProviderName>Machon Bnei Sara</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="Torani Editor">
-    <Override Locale="he-IL" Value="עורך תורני"/>
+  <DisplayName DefaultValue="MBS Torani Magiah">
+    <Override Locale="he-IL" Value="מגיה תורני MBS"/>
   </DisplayName>
-  <Description DefaultValue="Proofreads Torah writing in Hebrew and English: typos checked against the Torah library, final letters, gershayim, quotes, punctuation and consistent spelling.">
-    <Override Locale="he-IL" Value="הגהה לכתיבה תורנית בעברית ובאנגלית: שגיאות הקלדה מול הספרות התורנית, אותיות סופיות, גרשיים, מירכאות, פיסוק ואחידות בכתיב."/>
+  <Description DefaultValue="A project of Machon Bnei Sara. Proofreads Torah writing in Hebrew and English: typos checked against the Torah library, final letters, gershayim, quotes, punctuation and consistent spelling.">
+    <Override Locale="he-IL" Value="פרויקט של מכון בני שרה. הגהה לכתיבה תורנית בעברית ובאנגלית: שגיאות הקלדה מול הספרות התורנית, אותיות סופיות, גרשיים, מירכאות, פיסוק ואחידות בכתיב."/>
   </Description>
   <IconUrl DefaultValue="https://machonbneisara-gif.github.io/torani-editor/assets/icon-32.png"/>
   <HighResolutionIconUrl DefaultValue="https://machonbneisara-gif.github.io/torani-editor/assets/icon-64.png"/>
@@ -75,16 +75,16 @@
         <bt:Url id="Taskpane.Url" DefaultValue="https://machonbneisara-gif.github.io/torani-editor/taskpane.html"/>
       </bt:Urls>
       <bt:ShortStrings>
-        <bt:String id="Group.Label" DefaultValue="Torani Editor">
-          <bt:Override Locale="he-IL" Value="עורך תורני"/>
+        <bt:String id="Group.Label" DefaultValue="MBS Torani Magiah">
+          <bt:Override Locale="he-IL" Value="מגיה תורני MBS"/>
         </bt:String>
         <bt:String id="Button.Label" DefaultValue="Proofread">
           <bt:Override Locale="he-IL" Value="הגהה"/>
         </bt:String>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="Button.Tip" DefaultValue="Open the Torani Editor pane to proofread this document.">
-          <bt:Override Locale="he-IL" Value="פתיחת חלונית העורך התורני להגהת המסמך."/>
+        <bt:String id="Button.Tip" DefaultValue="Open the MBS Torani Magiah pane to proofread this document.">
+          <bt:Override Locale="he-IL" Value="פתיחת חלונית המגיה התורני להגהת המסמך."/>
         </bt:String>
       </bt:LongStrings>
     </Resources>

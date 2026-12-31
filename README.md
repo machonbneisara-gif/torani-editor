@@ -1,4 +1,4 @@
-# Torani Editor for Word (עורך תורני)
+# MBS Torani Magiah for Word (מגיה תורני)
 
 A Word add-in that proofreads Torah writing in Hebrew and English: typos checked against a list of words from the Torah library, final letters, gershayim and geresh, abbreviations, punctuation and spacing, repeated words, brackets and quotation marks.
 
