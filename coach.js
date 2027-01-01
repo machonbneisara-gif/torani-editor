@@ -95,6 +95,106 @@ const Coach = (() => {
     }
     return out;
   }
+  // Similar words, shown for reference next to a suggested word.
+  const SYN = new Map();
+  `קושיא שאלה תמיהה פירכא
+תירוץ יישוב ביאור
+סברא טעם נימוק
+ראיה הוכחה סמך
+מחלוקת פלוגתא
+הלכה דין פסק
+מנהג נוהג
+ביאור פירוש הסבר
+כוונה פירוש משמעות
+משמע נראה מבואר
+נראה מסתבר מסתברא
+מבואר מפורש מוכח
+כתב אמר סבר
+לפיכך לכן ולכן
+מפני משום מחמת בגלל
+כיון מאחר מכיוון
+אבל אולם אך ברם
+גם אף נמי
+עתה כעת עכשיו
+תמיד לעולם
+מיד תיכף
+מאד הרבה טובא המון
+מעט קצת
+דבר ענין
+ספר חיבור
+עיון לימוד
+מקור מראה
+דעה שיטה
+חילוק הבדל
+דומה שוה
+כגון כמו למשל לדוגמא
+עיקר יסוד
+תכלית מטרה
+צריך חייב מחויב
+רשאי יכול
+נכון ראוי הגון
+קל פשוט
+קשה חמור
+מקיל מתיר
+מחמיר אוסר
+תחילה בתחילה קודם
+סוף לבסוף
+ודאי בודאי בוודאי בהחלט
+אולי שמא דילמא
+כלומר היינו דהיינו
+בפרט ביחוד במיוחד
+לגמרי לחלוטין
+הכרעה החלטה
+ביאר פירש הסביר
+השיב תירץ ענה
+שאל הקשה
+תמה התפלא
+הביא הזכיר
+דוחה סותר
+מודה מסכים
+חולק פליג
+שכר גמול
+מצוה חובה
+עבירה חטא עון
+תפלה תפילה תחינה
+עולם בריאה
+אדם איש
+ידיעה דעת
+חכמה בינה תבונה
+שמחה ששון
+צער עצב
+ענין נושא
+גדול רב
+יפה טוב
+אמת נכון
+שקר כזב
+עשיר אמיד
+עני דל אביון
+בקש ביקש שאל
+ראה הבחין
+שמע הבין
+ידע הכיר
+עשה פעל
+הלך נסע
+בא הגיע
+נתן מסר
+לקח נטל
+שם הניח
+קבע תיקן
+תיקון תקנה
+גזירה תקנה
+אופן דרך
+זמן עת שעה
+מקום מקום
+ראשון קודם
+אחרון אחרון`.split('\n').forEach(line => { const g = [...new Set(line.trim().split(/\s+/))]; if (g.length < 2) return; for (const w of g) SYN.set(w, [...new Set([...(SYN.get(w) || []), ...g.filter(x => x !== w)])]); });
+  function synonyms(word) {
+    if (!word || /\s/.test(word)) return [];
+    const w = word.replace(/[\u0591-\u05c7״׳"']/g, '');
+    if (SYN.has(w)) return SYN.get(w).slice(0, 5);
+    for (let k = 1; k <= 3 && k < w.length - 1; k++) { if (!/^[והבכלמש]+$/.test(w.slice(0, k))) break; const b = w.slice(k); if (SYN.has(b)) return SYN.get(b).slice(0, 5).map(x => w.slice(0, k) + x); }
+    return [];
+  }
   // Long sentences count toward presentation.
   function longSentences(t) {
     const out = [], re = /[^.!?:\n]+[.!?:]?/g; let m;
@@ -222,6 +322,6 @@ const Coach = (() => {
     return { sentences: out, pct, main, mainName: main ? pick(CL_NAME[main]) : '', names: Object.fromEntries(CL.map(c => [c, pick(CL_NAME[c])])), items: flagged };
   }
 
-  return { family, lesson, name, numbers, score, record, summary, choices, longSentences, countWords, loadStyle, styleOf, get styleReady() { return !!SM; } };
+  return { family, lesson, name, numbers, synonyms, score, record, summary, choices, longSentences, countWords, loadStyle, styleOf, get styleReady() { return !!SM; } };
 })();
 if (typeof module !== 'undefined') module.exports = Coach;

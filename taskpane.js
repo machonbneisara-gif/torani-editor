@@ -45,7 +45,7 @@
     sound: [['Match what the document uses most', 'Ashkenazi: Shabbos, mitzvos', 'Modern: Shabbat, mitzvot'], ['לפי מה שמופיע יותר במסמך', 'אשכנזי: Shabbos, mitzvos', 'מודרני: Shabbat, mitzvot']],
     lNotes: ['Offer full spellings for abbreviations', 'להציע כתיב מלא לראשי תיבות'],
     lUnknown: ['Mark words not found in the Torah library', 'לסמן מילים שלא נמצאו בספרות התורנית'],
-    lTeach: ['Teach mode: show a short lesson with each mark', 'מצב לימוד: להראות שיעור קצר עם כל הערה'], lModern: ['Point out modern words in Torani writing', 'לסמן מילים מודרניות בכתיבה תורנית'], lLong: ['Mark very long sentences', 'לסמן משפטים ארוכים מאוד'], lQuotes: ['Check quotes from Tanach and Mishnah against the source', 'לבדוק ציטוטים מהתנ״ך ומהמשנה מול המקור'], lQsrc: ['Suggest the source when a quote has none', 'להציע מקור לציטוט שאין לו'], lGender: ['Check masculine and feminine numbers (שני/שתי, שלשה/שלש)', 'לבדוק מספרים בזכר ובנקבה (שני/שתי, שלשה/שלש)'], srcShow: ['Source text', 'נוסח המקור'],
+    lTeach: ['Teach mode: show a short lesson with each mark', 'מצב לימוד: להראות שיעור קצר עם כל הערה'], lModern: ['Point out modern words in Torani writing', 'לסמן מילים מודרניות בכתיבה תורנית'], lLong: ['Mark very long sentences', 'לסמן משפטים ארוכים מאוד'], lQuotes: ['Check quotes from Tanach and Mishnah against the source', 'לבדוק ציטוטים מהתנ״ך ומהמשנה מול המקור'], lQsrc: ['Suggest the source when a quote has none', 'להציע מקור לציטוט שאין לו'], lGender: ['Check masculine and feminine numbers (שני/שתי, שלשה/שלש)', 'לבדוק מספרים בזכר ובנקבה (שני/שתי, שלשה/שלש)'], either: ['It could be either one:', 'ייתכן כל אחד מהם:'], similar: ['Similar words:', 'מילים דומות:'], endDoc: ['You reached the end of the document. Back to the first mark.', 'הגעתם לסוף המסמך. חוזרים להערה הראשונה.'], startDoc: ['This was the first mark. Going to the last one.', 'זו הייתה ההערה הראשונה. עוברים לאחרונה.'], allDone: ['No more marks after this point. Back to the first one.', 'אין עוד הערות מכאן והלאה. חוזרים להערה הראשונה.'], srcShow: ['Source text', 'נוסח המקור'],
     lesson: ['Lesson', 'שיעור'], score: ['Score', 'ציון'], roughScore: ['The text is short, so the score is rough.', 'הטקסט קצר, ולכן הציון משוער.'],
     styleIs: [(m, p) => `Style: mostly ${m}. ${p}`, (m, p) => `סגנון: בעיקר ${m}. ${p}`], styleNone: ['Style: not enough Hebrew sentences to tell.', 'סגנון: אין מספיק משפטים בעברית כדי לקבוע.'],
     prof: ['My writing', 'הכתיבה שלי'], profH: ['My writing profile', 'פרופיל הכתיבה שלי'], profEmpty: ['Proofread a few documents and your profile will show here: your most common mistakes, whether each is improving, and one thing to practise.', 'הגיהו כמה מסמכים והפרופיל שלכם יופיע כאן: הטעויות הנפוצות שלכם, אם כל אחת משתפרת, ודבר אחד לתרגל.'],
@@ -100,7 +100,7 @@
     text = paras.join('\n'); starts = []; let o = 0; for (const p of paras) { starts.push(o); o += p.length + 1; }
     const ro = { name: opts.name, sound: opts.sound || null, notes: opts.notes, gm: opts.gm, gr: opts.gr, qs: opts.qs };
     const a = Rules.check(text, ro);
-    const b = Words.check(text, { mine: new Set(mine), unknown: opts.unknown, gm: opts.gm }).filter(x => !a.some(y => y.kind !== 'note' && y.s < x.e && x.s < y.e));
+    const b = Words.check(text, { mine: new Set(mine), unknown: opts.unknown, gm: opts.gm, gr: opts.gr }).filter(x => !a.some(y => y.kind !== 'note' && y.s < x.e && x.s < y.e));
     const ig = new Set(ignore);
     lastStyle = Coach.styleReady ? Coach.styleOf(text) : null;
     const ab = [...a, ...b], c = [...(opts.modern !== false && lastStyle ? lastStyle.items : []), ...(opts.long !== false ? Coach.longSentences(text) : []), ...(opts.quotes !== false && Quotes.ready ? Quotes.check(text, { suggest: opts.quoteSrc !== false }) : []), ...(opts.gender !== false ? Coach.numbers(text) : [])].filter(x => !ab.some(y => y.kind !== 'note' && y.s < x.e && x.s < y.e));
@@ -146,6 +146,8 @@
     $('#fixall').hidden = fixable < 2; $('#fixall').textContent = t('fixAll', fixable);
     drawScore(); drawCard(); drawList();
   }
+  const heDir = (a, b) => /[א-ת]/.test(String(a) + String(b)) ? 'rtl' : 'ltr';
+  const arrowFor = (a, b) => heDir(a, b) === 'rtl' ? '←' : '→';
   function drawScore() {
     const box = $('#scorebox'), sc = text.trim() ? Coach.score(text, items) : null;
     box.hidden = !sc; if (!sc) return;
@@ -177,11 +179,12 @@
     box.innerHTML = `<div class="card k-${x.kind}">
       <div class="ctop"><span class="kind">${t(kind)}</span><span class="pos">${pos} ${t('of')} ${shown.length}</span><button data-nav="-1" aria-label="${t('prev')}">${L() ? '›' : '‹'}</button><button data-nav="1" aria-label="${t('next')}">${L() ? '‹' : '›'}</button></div>
       <p class="ctx">${snippet(x)}</p>
-      ${x.fix != null ? `<p class="sugg"><span class="from">${from}</span><span class="arrow">${L() ? '←' : '→'}</span><span class="to">${to}</span></p>` : ''}
+      ${x.fix != null ? `<p class="sugg" dir="${heDir(from, to)}"><span class="from">${from}</span><span class="arrow">${arrowFor(from, to)}</span><span class="to">${to}</span></p>` : ''}
       <p class="why">${esc(x.why)}${x.fix == null && x.kind !== 'note' ? ' ' + t('noAuto') : ''}</p>
       ${opts.teach ? (l => l ? `<div class="lesson"><b>${t('lesson')}: ${esc(l.title)}</b><p>${esc(l.rule)}</p>${l.right || l.wrong ? `<p class="ex">${l.right ? `<span class="ok" dir="auto">✓ ${esc(l.right)}</span>` : ''}${l.wrong ? `<span class="no" dir="auto">${esc(l.wrong)}</span>` : ''}</p>` : ''}${l.tip ? `<p class="tip">${esc(l.tip)}</p>` : ''}</div>` : '')(Coach.lesson(x)) : ''}
+      ${(sy => sy.length ? `<p class="more syn">${t('similar')} <span dir="rtl">${sy.map(esc).join('، ').replace(/، /g, ', ')}</span></p>` : '')(Coach.synonyms(x.fix != null && /^[א-ת\u0591-\u05c7]+$/.test(x.fix) ? x.fix : (x.word || '')).filter(w => w !== (typeof text === 'string' ? text : tx.value).slice(x.s, x.e)))}
       ${x.more ? `<details class="more"><summary>${String(x.key).startsWith('quote') ? t('srcShow') : t('why')}</summary><p>${esc(x.more)}</p></details>` : ''}
-      ${x.alts ? `<p class="more">${t('replaceWith')}</p><div class="alts">${x.alts.map((a, i) => `<button data-alt="${i}" dir="rtl">${esc(a)}</button>`).join('')}</div>` : ''}
+      ${x.alts ? `<p class="more">${String(x.key).startsWith('gersh') ? t('either') : t('replaceWith')}</p><div class="alts">${x.alts.map((a, i) => `<button data-alt="${i}" dir="rtl">${esc(a)}</button>`).join('')}</div>` : ''}
       <div class="cacts">${x.fix != null ? `<button class="primary" data-act="fix">${t('fix')}</button>` : ''}<button class="${x.fix != null ? 'ghost' : 'primary'}" data-act="next">${x.kind === 'note' ? t('keepAbbr') : x.fix != null ? t('skip') : t('next')}</button>${x.kind !== 'note' ? `<button class="quiet" data-act="ign">${t('ignore')}</button>` : ''}${x.word ? `<button class="quiet" data-act="add">${t('add')}</button>` : ''}</div>
       ${x.fix != null && same > 1 ? `<button class="allk" data-act="allk">${t('fixKind', same)}</button>` : ''}
     </div>`;
@@ -189,7 +192,7 @@
   function drawList() {
     const box = $('#allbox'); box.hidden = shown.length < 2; if (box.hidden) return;
     $('#allsum').textContent = t('allMarks', shown.length);
-    $('#list').innerHTML = shown.slice(0, 300).map(i => { const x = items[i], [f, to] = change(x); return `<li><button class="k-${x.kind}${i === sel ? ' on' : ''}" data-i="${i}"><span class="dot"></span><span class="w">${x.fix != null ? `<s>${f}</s> ${L() ? '←' : '→'} <b>${to}</b>` : esc(badOf(x))}</span><span class="r">${esc(x.why)}</span></button></li>`; }).join('');
+    $('#list').innerHTML = shown.slice(0, 300).map(i => { const x = items[i], [f, to] = change(x); return `<li><button class="k-${x.kind}${i === sel ? ' on' : ''}" data-i="${i}"><span class="dot"></span><span class="w" dir="${heDir(f, to)}">${x.fix != null ? `<s>${f}</s> ${arrowFor(f, to)} <b>${to}</b>` : esc(badOf(x))}</span><span class="r">${esc(x.why)}</span></button></li>`; }).join('');
   }
 
   // ---- finding a mark in the document ----
@@ -236,11 +239,16 @@
   function nonOverlapping(list0) { const out = []; let edge = Infinity; for (const x of [...list0].sort((a, b) => b.s - a.s)) { if (x.e > edge) continue; out.push(x); edge = x.s; } return out; }
 
   // ---- actions ----
-  function go(step) { if (!shown.length) return; let k = shown.indexOf(sel); sel = shown[((k < 0 ? 0 : k + step) % shown.length + shown.length) % shown.length]; draw(); select(items[sel]); }
+  function go(step) {
+    if (!shown.length) return; const k = shown.indexOf(sel); let n = k < 0 ? 0 : k + step;
+    if (n >= shown.length) { n = 0; toast(t('endDoc')); } else if (n < 0) { n = shown.length - 1; toast(t('startDoc')); }
+    sel = shown[n]; draw(); select(items[sel]);
+  }
   async function fixOne(textOverride) {
     const x = items[sel]; if (!x) return;
     const s0 = x.s; await replace([x], [textOverride ?? x.fix]);
-    sel = shown.find(i => items[i].s >= s0) ?? shown[0] ?? -1; draw(); if (sel >= 0) select(items[sel]);
+    const after = shown.find(i => items[i].s >= s0); if (after === undefined && shown.length) toast(t('allDone'));
+    sel = after ?? shown[0] ?? -1; draw(); if (sel >= 0) select(items[sel]);
   }
   async function fixMany(list0) {
     const l = nonOverlapping(list0.filter(x => x.fix != null)); if (!l.length) return;

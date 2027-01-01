@@ -39,6 +39,8 @@ const Msgs = (() => {
     qStyle: [(o, c) => `Quotations are written ${o}like this${c} (your setting).`, (o, c) => `ציטוטים כותבים ${o}כך${c} (לפי ההגדרה שלך).`],
     abbr: [e => `Stands for: ${e}`, e => `פירוש: ${e}`],
     gershMissing: [c => `This looks like the abbreviation ${c} without its gershayim.`, c => `נראה כמו ראשי התיבות ${c} בלי גרשיים.`],
+    gershEither: [(a, b) => `A shortened word without its mark. It could be ${a} or ${b}.`, (a, b) => `קיצור בלי סימן. ייתכן ${a} וייתכן ${b}.`],
+    gereshMissing: [c => `This looks like the shortened word ${c} without its geresh.`, c => `נראה כמו הקיצור ${c} בלי גרש.`],
     typo: [c => `Not found in the Torah library. Did you mean ${c}?`, c => `המילה לא נמצאה בספרות התורנית. אולי ${c}?`],
     split: [c => `Two words run together? ${c}`, c => `שתי מילים צמודות? ${c}`],
     unknown: ['Not found in the Torah library. It may be a name, a modern word or a typo.', 'המילה לא נמצאה בספרות התורנית. אולי זה שם, מילה חדשה או טעות.'],

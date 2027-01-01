@@ -59,7 +59,12 @@ const Words = (() => {
     if (!/[״׳]/.test(w) && w.length >= 3) {
       let best = null;
       for (let i = w.length - 1; i >= 1; i--) { const c = shape(w.slice(0, i)) + '״' + w.slice(i); const m = lex.get(c) || 0; if (m >= 30 && (!best || m > best.m)) best = { c, m }; }
-      if (best && best.m > 50 * (n + 1)) r = { fix: best.c, kind: 'error', why: say('gershMissing', best.c), tag: 'gersh' };
+      // It may also be a shortened word with a geresh, as ועי׳ for ועיין.
+      const g1 = w + '׳', gm1 = lex.get(g1) || 0;
+      if (best && best.m > 50 * (n + 1)) {
+        if (gm1 >= 30 && gm1 * 10 >= best.m) { const two = gm1 > best.m ? [g1, best.c] : [best.c, g1]; r = { fix: two[0], kind: 'check', why: say('gershEither', two[0], two[1]), tag: 'gersh', alts: two }; }
+        else r = { fix: best.c, kind: 'error', why: say('gershMissing', best.c), tag: 'gersh' };
+      } else if (gm1 >= 30 && gm1 > 50 * (n + 1)) r = { fix: g1, kind: 'error', why: say('gereshMissing', g1), tag: 'gersh' };
     }
     if (!r && n === 0) { // a word found at least 5 times in 2 books of the library is accepted
       // A slip of a much more common word, in the word itself or in the word after its prefix letters.
@@ -126,7 +131,7 @@ const Words = (() => {
       const x = toks[j], w = x.w.replace(/׳$/, '');
       if (w.length < 3 || /[ךםןףץ][א-ת]/.test(w) || /[כמנצ]$/.test(w)) continue; // final letters belong to the rules
       if (t[x.e] && /[A-Za-z]/.test(t[x.e])) continue;
-      if (x.w.endsWith('׳') && !lex.has(x.w)) continue; // a word cut short with a geresh, as וכו׳
+      if (x.w.endsWith('׳')) continue; // a shortened word already written with its geresh, as וכו׳ or ועי׳, is fine as it is
       const nx = toks[j + 1];
       // A word split by a stray space, as הימ נו for הימנו.
       if (nx && t.slice(x.e, nx.s) === ' ' && !/[״׳]/.test(x.w + nx.w)) {
@@ -137,7 +142,7 @@ const Words = (() => {
       }
       const r = judge(w, mine); if (!r || r.skip) continue;
       if (r.tag === 'unknown' && (o.unknown === false || (j > 0 && NAMEBEFORE.test(toks[j - 1].w)))) continue;
-      out.push({ s: x.s, e: x.s + (x.w.endsWith('׳') && !w.endsWith('׳') ? x.e - x.s - 1 : x.e - x.s), fix: r.tag === 'gersh' ? r.fix.replace('״', gm) : r.fix, kind: r.kind, why: r.why, key: r.tag === 'unknown' ? 'unknown' : r.tag + ':' + w, word: w });
+      out.push({ s: x.s, e: x.s + (x.w.endsWith('׳') && !w.endsWith('׳') ? x.e - x.s - 1 : x.e - x.s), fix: r.tag === 'gersh' ? r.fix.replace('״', gm).replace(/׳$/, o.gr || '׳') : r.fix, alts: r.alts ? r.alts.map(f => f.replace('״', gm).replace(/׳$/, o.gr || '׳')) : undefined, kind: r.kind, why: r.why, key: r.tag === 'unknown' ? 'unknown' : r.tag + ':' + w, word: w });
     }
     return out;
   }
