@@ -12,7 +12,7 @@ const Coach = (() => {
     brUnclosed: 'brackets', brNoPartner: 'brackets', brOpen: 'brackets', brClose: 'brackets',
     qUnclosed: 'quotes', qNoOpen: 'quotes', qStyle: 'quotes', repeat: 'repeat', repeatOk: 'repeat', name: 'name',
     ktiv: 'ktiv', spell: 'spell', typo: 'typo', split: 'split', join: 'join', unknown: 'unknown', kb: 'kb',
-    en: 'en', an: 'article', a: 'article', capI: 'caps', capSent: 'caps', dafLat: 'daf', dafHeb: 'daf', abbr: 'abbr', modern: 'modern', long: 'long'
+    en: 'en', an: 'article', a: 'article', capI: 'caps', capSent: 'caps', dafLat: 'daf', dafHeb: 'daf', abbr: 'abbr', modern: 'modern', long: 'long', quote: 'quote', quoteMissing: 'quote', quoteRef: 'quoteRef', quoteSrc: 'quoteSrc'
   };
   function family(x) {
     const k = String(x.key || '').split(':')[0];
@@ -22,7 +22,7 @@ const Coach = (() => {
   // Score areas
   const AREA = { final: 'spelling', gershMissing: 'spelling', n15: 'spelling', repeat: 'spelling', typo: 'spelling', split: 'spelling', join: 'spelling', unknown: 'spelling', kb: 'spelling', en: 'spelling', article: 'spelling',
     spacing: 'punctuation', marks: 'punctuation', brackets: 'punctuation', quotes: 'punctuation', caps: 'punctuation',
-    ktiv: 'consistency', spell: 'consistency', daf: 'consistency', name: 'consistency', modern: 'consistency',
+    ktiv: 'consistency', spell: 'consistency', quote: 'consistency', quoteRef: 'consistency', quoteSrc: 'presentation', daf: 'consistency', name: 'consistency', modern: 'consistency',
     gersh: 'presentation', geresh: 'presentation', gershPos: 'presentation', long: 'presentation', other: 'presentation' };
 
   const NAMES = {
@@ -33,7 +33,7 @@ const Coach = (() => {
     spell: ['English spelling of Hebrew words', 'כתיב באנגלית של מילים עבריות'], typo: ['Typos', 'שגיאות הקלדה'], split: ['Words run together', 'מילים צמודות'],
     join: ['Stray spaces inside words', 'רווחים באמצע מילה'], unknown: ['Words not in the library', 'מילים שלא נמצאו בספרות'], kb: ['Wrong keyboard language', 'שפת מקלדת שגויה'],
     en: ['English spelling', 'איות באנגלית'], article: ['A and an', 'a ו־an'], caps: ['Capital letters', 'אותיות גדולות'], daf: ['Daf references', 'הפניות לדף'],
-    abbr: ['Abbreviations', 'ראשי תיבות'], modern: ['Modern words in Torani writing', 'מילים מודרניות בכתיבה תורנית'], long: ['Very long sentences', 'משפטים ארוכים מאוד'], other: ['Other', 'אחר']
+    abbr: ['Abbreviations', 'ראשי תיבות'], modern: ['Modern words in Torani writing', 'מילים מודרניות בכתיבה תורנית'], long: ['Very long sentences', 'משפטים ארוכים מאוד'], quote: ['Quotes that differ from the source', 'ציטוטים ששונים מהמקור'], quoteRef: ['Wrong sources for quotes', 'מקורות שגויים לציטוטים'], quoteSrc: ['Quotes without a source', 'ציטוטים בלי מקור'], other: ['Other', 'אחר']
   };
   const name = f => pick(NAMES[f] || NAMES.other);
 
@@ -64,6 +64,9 @@ const Coach = (() => {
     daf: { rule: ['Write daf references one way through the text: ט״ו ע״ב or 15b.', 'כותבים הפניות לדף באותו אופן בכל הטקסט: ט״ו ע״ב או 15b.'], right: 'ברכות ט״ו ע״ב ... שבת ל׳ ע״א', wrong: 'ברכות ט״ו ע״ב ... שבת 30a', tip: ['Pick the form your readers know.', 'בוחרים את הצורה שהקוראים מכירים.'] },
     abbr: { rule: ['Readers outside the yeshiva may not know every abbreviation. The full spelling is offered in case you want it.', 'לא כל הקוראים מכירים כל ראשי תיבות. הכתיב המלא מוצע למקרה שתרצו אותו.'], right: 'רבי שלמה יצחקי (רש״י)', wrong: '', tip: ['Spell an abbreviation out the first time it appears.', 'כותבים את ראשי התיבות במלואם בפעם הראשונה שהם מופיעים.'] },
     modern: { rule: ['This word belongs to modern Hebrew. In a Torani text, the classic word reads more naturally.', 'המילה שייכת לעברית המודרנית. בטקסט תורני המילה הקלאסית נשמעת טבעית יותר.'], right: 'מפני ש..., לפיכך', wrong: 'בגלל ש..., לכן זה אומר', tip: ['Ask how a sefer you like would say it.', 'שאלו את עצמכם איך ספר שאתם אוהבים היה אומר את זה.'] },
+    quote: { rule: ['A quotation from Tanach or Mishnah should match the source word for word. Small changes creep in when quoting from memory.', 'ציטוט מהתנ״ך או מהמשנה צריך להתאים למקור מילה במילה. שינויים קטנים נכנסים כשמצטטים מהזיכרון.'], right: 'זכור את היום הזה', wrong: 'זכרו את היום הזה', tip: ['When unsure of the rest, stop and write וגו׳.', 'כשלא בטוחים בהמשך, עוצרים וכותבים וגו׳.'] },
+    quoteRef: { rule: ['The source after a quote should point to the exact chapter and verse, or chapter and mishnah.', 'המקור אחרי ציטוט צריך להפנות בדיוק לפרק ולפסוק, או לפרק ולמשנה.'], right: '(שמות יג, ג)', wrong: '(שמות יב, ג)', tip: ['Numbers copied from another sefer are where errors hide. Check the verse itself.', 'מספרים שהועתקו מספר אחר הם המקום שבו מסתתרות טעויות. בודקים את הפסוק עצמו.'] },
+    quoteSrc: { rule: ['Readers can look a quote up when its source comes right after it.', 'הקוראים יכולים לעיין במקור כשהוא בא מיד אחרי הציטוט.'], right: '״זכור את היום הזה״ (שמות יג, ג)', wrong: '', tip: ['Give the source the first time a verse is quoted.', 'כותבים את המקור בפעם הראשונה שפסוק מצוטט.'] },
     long: { rule: ['A very long sentence is hard to follow. Two shorter sentences often say it more clearly.', 'משפט ארוך מאוד קשה לעקוב אחריו. שני משפטים קצרים אומרים זאת לעתים בבהירות רבה יותר.'], right: '', wrong: '', tip: ['Look for a ו or "and" where a new sentence could start.', 'חפשו ו׳ החיבור או and שאפשר להתחיל בהם משפט חדש.'] }
   };
   function lesson(x) {
@@ -94,7 +97,7 @@ const Coach = (() => {
     const load = {}, fams = {}, wsum = {};
     for (const p of PARTS) { load[p] = 0; fams[p] = {}; }
     for (const x of items) {
-      const f = family(x), a = AREA[f] || 'presentation', w = WEIGHT[x.kind] ?? 0.3;
+      const f = family(x), a = AREA[f] || 'presentation', w = f === 'quoteSrc' ? 0 : WEIGHT[x.kind] ?? 0.3;
       if (!w) continue;
       fams[a][f] = (fams[a][f] || 0) + 1; wsum[a + '|' + f] = (wsum[a + '|' + f] || 0) + w;
     }
