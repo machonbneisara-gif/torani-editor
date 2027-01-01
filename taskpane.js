@@ -45,7 +45,7 @@
     sound: [['Match what the document uses most', 'Ashkenazi: Shabbos, mitzvos', 'Modern: Shabbat, mitzvot'], ['לפי מה שמופיע יותר במסמך', 'אשכנזי: Shabbos, mitzvos', 'מודרני: Shabbat, mitzvot']],
     lNotes: ['Offer full spellings for abbreviations', 'להציע כתיב מלא לראשי תיבות'],
     lUnknown: ['Mark words not found in the Torah library', 'לסמן מילים שלא נמצאו בספרות התורנית'],
-    lTeach: ['Teach mode: show a short lesson with each mark', 'מצב לימוד: להראות שיעור קצר עם כל הערה'], lModern: ['Point out modern words in Torani writing', 'לסמן מילים מודרניות בכתיבה תורנית'], lLong: ['Mark very long sentences', 'לסמן משפטים ארוכים מאוד'], lQuotes: ['Check quotes from Tanach and Mishnah against the source', 'לבדוק ציטוטים מהתנ״ך ומהמשנה מול המקור'], lQsrc: ['Suggest the source when a quote has none', 'להציע מקור לציטוט שאין לו'], srcShow: ['Source text', 'נוסח המקור'],
+    lTeach: ['Teach mode: show a short lesson with each mark', 'מצב לימוד: להראות שיעור קצר עם כל הערה'], lModern: ['Point out modern words in Torani writing', 'לסמן מילים מודרניות בכתיבה תורנית'], lLong: ['Mark very long sentences', 'לסמן משפטים ארוכים מאוד'], lQuotes: ['Check quotes from Tanach and Mishnah against the source', 'לבדוק ציטוטים מהתנ״ך ומהמשנה מול המקור'], lQsrc: ['Suggest the source when a quote has none', 'להציע מקור לציטוט שאין לו'], lGender: ['Check masculine and feminine numbers (שני/שתי, שלשה/שלש)', 'לבדוק מספרים בזכר ובנקבה (שני/שתי, שלשה/שלש)'], srcShow: ['Source text', 'נוסח המקור'],
     lesson: ['Lesson', 'שיעור'], score: ['Score', 'ציון'], roughScore: ['The text is short, so the score is rough.', 'הטקסט קצר, ולכן הציון משוער.'],
     styleIs: [(m, p) => `Style: mostly ${m}. ${p}`, (m, p) => `סגנון: בעיקר ${m}. ${p}`], styleNone: ['Style: not enough Hebrew sentences to tell.', 'סגנון: אין מספיק משפטים בעברית כדי לקבוע.'],
     prof: ['My writing', 'הכתיבה שלי'], profH: ['My writing profile', 'פרופיל הכתיבה שלי'], profEmpty: ['Proofread a few documents and your profile will show here: your most common mistakes, whether each is improving, and one thing to practise.', 'הגיהו כמה מסמכים והפרופיל שלכם יופיע כאן: הטעויות הנפוצות שלכם, אם כל אחת משתפרת, ודבר אחד לתרגל.'],
@@ -60,7 +60,7 @@
   const KEY = 'toraniEditor:';
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(KEY + k)) ?? d; } catch { return d; } };
   const store = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
-  let opts = Object.assign({ lang: '', gm: '״', gr: '׳', qs: 'keep', name: 'keep', sound: '', notes: true, unknown: true, teach: false, modern: true, long: true, quotes: true, quoteSrc: true }, load('opts', {}));
+  let opts = Object.assign({ lang: '', gm: '״', gr: '׳', qs: 'keep', name: 'keep', sound: '', notes: true, unknown: true, teach: false, modern: true, long: true, quotes: true, quoteSrc: true, gender: true }, load('opts', {}));
   let profile = load('profile', null), lastStyle = null;
   let ignore = load('ignore', []), mine = load('words', []);
   let paras = [], starts = [], text = '', items = [], shown = [], sel = -1, filter = 'all', inWord = false, busy = false;
@@ -77,9 +77,9 @@
     $('#introH').textContent = t('introH'); $('#introP').textContent = t('introP');
     $('#checkbtn').textContent = Words.ready ? t('check') : t('waitWords');
     $('#recheck').textContent = t('recheck'); $('#setH').textContent = t('setH'); $('#setdone').textContent = t('done');
-    for (const [id, k] of [['lLang', 'lLang'], ['lGm', 'lGm'], ['lGr', 'lGr'], ['lQs', 'lQs'], ['lName', 'lName'], ['lSound', 'lSound'], ['lNotes', 'lNotes'], ['lUnknown', 'lUnknown'], ['lTeach', 'lTeach'], ['lModern', 'lModern'], ['lLong', 'lLong'], ['lQuotes', 'lQuotes'], ['lQsrc', 'lQsrc'], ['lProf', 'prof'], ['profH', 'profH'], ['profclear', 'profClear'], ['profdone', 'back'], ['credit', 'credit']]) $('#' + id).textContent = t(k);
+    for (const [id, k] of [['lLang', 'lLang'], ['lGm', 'lGm'], ['lGr', 'lGr'], ['lQs', 'lQs'], ['lName', 'lName'], ['lSound', 'lSound'], ['lNotes', 'lNotes'], ['lUnknown', 'lUnknown'], ['lTeach', 'lTeach'], ['lModern', 'lModern'], ['lLong', 'lLong'], ['lQuotes', 'lQuotes'], ['lQsrc', 'lQsrc'], ['lGender', 'lGender'], ['lProf', 'prof'], ['profH', 'profH'], ['profclear', 'profClear'], ['profdone', 'back'], ['credit', 'credit']]) $('#' + id).textContent = t(k);
     for (const k of ['gm', 'gr', 'qs', 'name', 'sound']) { const s = $('#opt' + k); s.innerHTML = UI[k][L()].map((l, i) => `<option value="${esc(VALS[k][i])}">${esc(l)}</option>`).join(''); s.value = opts[k]; }
-    $('#optlang').value = Msgs.lang; $('#optnotes').checked = opts.notes; $('#optunknown').checked = opts.unknown; $('#optteach').checked = !!opts.teach; $('#optmodern').checked = opts.modern !== false; $('#optlong').checked = opts.long !== false; $('#optquotes').checked = opts.quotes !== false; $('#optqsrc').checked = opts.quoteSrc !== false;
+    $('#optlang').value = Msgs.lang; $('#optnotes').checked = opts.notes; $('#optunknown').checked = opts.unknown; $('#optteach').checked = !!opts.teach; $('#optmodern').checked = opts.modern !== false; $('#optlong').checked = opts.long !== false; $('#optquotes').checked = opts.quotes !== false; $('#optqsrc').checked = opts.quoteSrc !== false; $('#optgender').checked = opts.gender !== false;
     drawPrefs(); if (Words.ready) $('#lexstat').textContent = t('lexReady', Words.size.toLocaleString());
     if (text) recheckLocal();
   }
@@ -103,7 +103,7 @@
     const b = Words.check(text, { mine: new Set(mine), unknown: opts.unknown, gm: opts.gm }).filter(x => !a.some(y => y.kind !== 'note' && y.s < x.e && x.s < y.e));
     const ig = new Set(ignore);
     lastStyle = Coach.styleReady ? Coach.styleOf(text) : null;
-    const ab = [...a, ...b], c = [...(opts.modern !== false && lastStyle ? lastStyle.items : []), ...(opts.long !== false ? Coach.longSentences(text) : []), ...(opts.quotes !== false && Quotes.ready ? Quotes.check(text, { suggest: opts.quoteSrc !== false }) : [])].filter(x => !ab.some(y => y.kind !== 'note' && y.s < x.e && x.s < y.e));
+    const ab = [...a, ...b], c = [...(opts.modern !== false && lastStyle ? lastStyle.items : []), ...(opts.long !== false ? Coach.longSentences(text) : []), ...(opts.quotes !== false && Quotes.ready ? Quotes.check(text, { suggest: opts.quoteSrc !== false }) : []), ...(opts.gender !== false ? Coach.numbers(text) : [])].filter(x => !ab.some(y => y.kind !== 'note' && y.s < x.e && x.s < y.e));
     items = [...ab, ...c].sort((p, q) => p.s - q.s || q.e - p.e).filter(x => !ig.has(x.key + '|' + text.slice(x.s, x.e)));
     for (const x of items) if (x.ktiv && Words.ready) x.more = Msgs.say('whyKtiv', x.ktiv[0], x.ktiv[1], Words.freq(x.ktiv[0]), Words.freq(x.ktiv[1]));
     shown = items.map((x, i) => i).filter(i => inFilter(items[i]));
@@ -262,6 +262,7 @@
   $('#optlong').onchange = e => setOpt('long', e.target.checked);
   $('#optquotes').onchange = e => setOpt('quotes', e.target.checked);
   $('#optqsrc').onchange = e => setOpt('quoteSrc', e.target.checked);
+  $('#optgender').onchange = e => setOpt('gender', e.target.checked);
   $('#profbtn').onclick = () => { drawProfile(); $('#home').hidden = true; $('#settings').hidden = true; $('#profsec').hidden = false; };
   $('#profdone').onclick = () => { $('#profsec').hidden = true; $('#home').hidden = false; };
   $('#profbody').onclick = e => { const b = e.target.closest('[data-opt]'); if (!b) return; setOpt(b.dataset.opt, b.dataset.val); drawProfile(); toast(t('setDone')); };

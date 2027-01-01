@@ -12,7 +12,7 @@ const Coach = (() => {
     brUnclosed: 'brackets', brNoPartner: 'brackets', brOpen: 'brackets', brClose: 'brackets',
     qUnclosed: 'quotes', qNoOpen: 'quotes', qStyle: 'quotes', repeat: 'repeat', repeatOk: 'repeat', name: 'name',
     ktiv: 'ktiv', spell: 'spell', typo: 'typo', split: 'split', join: 'join', unknown: 'unknown', kb: 'kb',
-    en: 'en', an: 'article', a: 'article', capI: 'caps', capSent: 'caps', dafLat: 'daf', dafHeb: 'daf', abbr: 'abbr', modern: 'modern', long: 'long', quote: 'quote', quoteMissing: 'quote', quoteRef: 'quoteRef', quoteSrc: 'quoteSrc'
+    en: 'en', an: 'article', a: 'article', capI: 'caps', capSent: 'caps', dafLat: 'daf', dafHeb: 'daf', abbr: 'abbr', modern: 'modern', long: 'long', quote: 'quote', quoteMissing: 'quote', quoteRef: 'quoteRef', quoteSrc: 'quoteSrc', numGender: 'numGender'
   };
   function family(x) {
     const k = String(x.key || '').split(':')[0];
@@ -20,7 +20,7 @@ const Coach = (() => {
     return FAM[k] || 'other';
   }
   // Score areas
-  const AREA = { final: 'spelling', gershMissing: 'spelling', n15: 'spelling', repeat: 'spelling', typo: 'spelling', split: 'spelling', join: 'spelling', unknown: 'spelling', kb: 'spelling', en: 'spelling', article: 'spelling',
+  const AREA = { numGender: 'spelling', final: 'spelling', gershMissing: 'spelling', n15: 'spelling', repeat: 'spelling', typo: 'spelling', split: 'spelling', join: 'spelling', unknown: 'spelling', kb: 'spelling', en: 'spelling', article: 'spelling',
     spacing: 'punctuation', marks: 'punctuation', brackets: 'punctuation', quotes: 'punctuation', caps: 'punctuation',
     ktiv: 'consistency', spell: 'consistency', quote: 'consistency', quoteRef: 'consistency', quoteSrc: 'presentation', daf: 'consistency', name: 'consistency', modern: 'consistency',
     gersh: 'presentation', geresh: 'presentation', gershPos: 'presentation', long: 'presentation', other: 'presentation' };
@@ -33,7 +33,7 @@ const Coach = (() => {
     spell: ['English spelling of Hebrew words', 'כתיב באנגלית של מילים עבריות'], typo: ['Typos', 'שגיאות הקלדה'], split: ['Words run together', 'מילים צמודות'],
     join: ['Stray spaces inside words', 'רווחים באמצע מילה'], unknown: ['Words not in the library', 'מילים שלא נמצאו בספרות'], kb: ['Wrong keyboard language', 'שפת מקלדת שגויה'],
     en: ['English spelling', 'איות באנגלית'], article: ['A and an', 'a ו־an'], caps: ['Capital letters', 'אותיות גדולות'], daf: ['Daf references', 'הפניות לדף'],
-    abbr: ['Abbreviations', 'ראשי תיבות'], modern: ['Modern words in Torani writing', 'מילים מודרניות בכתיבה תורנית'], long: ['Very long sentences', 'משפטים ארוכים מאוד'], quote: ['Quotes that differ from the source', 'ציטוטים ששונים מהמקור'], quoteRef: ['Wrong sources for quotes', 'מקורות שגויים לציטוטים'], quoteSrc: ['Quotes without a source', 'ציטוטים בלי מקור'], other: ['Other', 'אחר']
+    abbr: ['Abbreviations', 'ראשי תיבות'], modern: ['Modern words in Torani writing', 'מילים מודרניות בכתיבה תורנית'], long: ['Very long sentences', 'משפטים ארוכים מאוד'], quote: ['Quotes that differ from the source', 'ציטוטים ששונים מהמקור'], quoteRef: ['Wrong sources for quotes', 'מקורות שגויים לציטוטים'], quoteSrc: ['Quotes without a source', 'ציטוטים בלי מקור'], numGender: ['Masculine and feminine numbers', 'מספרים בזכר ובנקבה'], other: ['Other', 'אחר']
   };
   const name = f => pick(NAMES[f] || NAMES.other);
 
@@ -64,6 +64,7 @@ const Coach = (() => {
     daf: { rule: ['Write daf references one way through the text: ט״ו ע״ב or 15b.', 'כותבים הפניות לדף באותו אופן בכל הטקסט: ט״ו ע״ב או 15b.'], right: 'ברכות ט״ו ע״ב ... שבת ל׳ ע״א', wrong: 'ברכות ט״ו ע״ב ... שבת 30a', tip: ['Pick the form your readers know.', 'בוחרים את הצורה שהקוראים מכירים.'] },
     abbr: { rule: ['Readers outside the yeshiva may not know every abbreviation. The full spelling is offered in case you want it.', 'לא כל הקוראים מכירים כל ראשי תיבות. הכתיב המלא מוצע למקרה שתרצו אותו.'], right: 'רבי שלמה יצחקי (רש״י)', wrong: '', tip: ['Spell an abbreviation out the first time it appears.', 'כותבים את ראשי התיבות במלואם בפעם הראשונה שהם מופיעים.'] },
     modern: { rule: ['This word belongs to modern Hebrew. In a Torani text, the classic word reads more naturally.', 'המילה שייכת לעברית המודרנית. בטקסט תורני המילה הקלאסית נשמעת טבעית יותר.'], right: 'מפני ש..., לפיכך', wrong: 'בגלל ש..., לכן זה אומר', tip: ['Ask how a sefer you like would say it.', 'שאלו את עצמכם איך ספר שאתם אוהבים היה אומר את זה.'] },
+    numGender: { rule: ['Numbers follow the noun’s gender. From 3 to 10 the forms look reversed: masculine nouns take the form with ה (שלשה דינים), feminine nouns the form without it (שלש ברכות). Two is שני for masculine and שתי for feminine.', 'המספר הולך אחרי מין שם העצם. משלש עד עשר הצורות נראות הפוכות: שם עצם זכר מקבל את הצורה עם ה׳ (שלשה דינים), ונקבה את הצורה בלי ה׳ (שלש ברכות). שנים: שני בזכר ושתי בנקבה.'], right: 'שלשה דינים, שתי ברכות', wrong: 'שלש דינים, שני ברכות', tip: ['Words ending in ות are usually feminine, but אבות, דורות and מקומות are masculine, and שנים, נשים and פעמים are feminine.', 'מילים שמסתיימות ב־ות הן בדרך כלל נקבה, אבל אבות, דורות ומקומות הם זכר, ושנים, נשים ופעמים הן נקבה.'] },
     quote: { rule: ['A quotation from Tanach or Mishnah should match the source word for word. Small changes creep in when quoting from memory.', 'ציטוט מהתנ״ך או מהמשנה צריך להתאים למקור מילה במילה. שינויים קטנים נכנסים כשמצטטים מהזיכרון.'], right: 'זכור את היום הזה', wrong: 'זכרו את היום הזה', tip: ['When unsure of the rest, stop and write וגו׳.', 'כשלא בטוחים בהמשך, עוצרים וכותבים וגו׳.'] },
     quoteRef: { rule: ['The source after a quote should point to the exact chapter and verse, or chapter and mishnah.', 'המקור אחרי ציטוט צריך להפנות בדיוק לפרק ולפסוק, או לפרק ולמשנה.'], right: '(שמות יג, ג)', wrong: '(שמות יב, ג)', tip: ['Numbers copied from another sefer are where errors hide. Check the verse itself.', 'מספרים שהועתקו מספר אחר הם המקום שבו מסתתרות טעויות. בודקים את הפסוק עצמו.'] },
     quoteSrc: { rule: ['Readers can look a quote up when its source comes right after it.', 'הקוראים יכולים לעיין במקור כשהוא בא מיד אחרי הציטוט.'], right: '״זכור את היום הזה״ (שמות יג, ג)', wrong: '', tip: ['Give the source the first time a verse is quoted.', 'כותבים את המקור בפעם הראשונה שפסוק מצוטט.'] },
@@ -75,6 +76,25 @@ const Coach = (() => {
     return { title: name(f), rule: pick(l.rule), right: l.right, wrong: l.wrong, tip: pick(l.tip) };
   }
 
+  // Masculine and feminine numbers before a plural noun
+  const NUM_M = { 'שני': 'שתי', 'שלשה': 'שלש', 'שלושה': 'שלוש', 'ארבעה': 'ארבע', 'חמשה': 'חמש', 'חמישה': 'חמש', 'ששה': 'שש', 'שישה': 'שש', 'שבעה': 'שבע', 'תשעה': 'תשע', 'שלשת': 'שלש', 'שלושת': 'שלוש', 'ארבעת': 'ארבע', 'חמשת': 'חמש', 'ששת': 'שש', 'שבעת': 'שבע', 'תשעת': 'תשע' };
+  const NUM_F = { 'שתי': 'שני', 'שלש': 'שלשה', 'שלוש': 'שלושה', 'ארבע': 'ארבעה', 'חמש': 'חמשה', 'שש': 'ששה', 'שבע': 'שבעה', 'תשע': 'תשעה' };
+  const GEN = {};
+  'אבות דורות לילות מקומות כוחות כחות קולות שולחנות שלחנות עולמות מזלות חלומות כסאות ארונות שופרות לוחות מקלות קירות בורות גורלות גורלות אוצרות רעיונות שמות חובות זנבות יינות מעיינות מעינות קברות דיוטות פירות פרות קרבנות? חזיונות נהרות שדות מכתבות שבועות שטרות חותמות קצוות עורות זוגות נרות מקואות ספיקות ספקות חלוקות חילוקות לקוחות דינין תינוקות מפתחות'.split(' ').forEach(w => { if (!w.endsWith('?')) GEN[w] = 'm'; });
+  'נשים שנים פעמים ערים מילים מלים ביצים שעורים עזים רחלים יונים נמלים דבורים ציפורים צפרים אבנים עתים רגלים ידים ידיים אזנים אזניים עינים עיניים ברכים כתפים נעלים כנפים קרנים צפרנים ציפורנים גפנים תאנים שבלים שיטין סאין שעות? מחטים סלעים'.split(' ').forEach(w => { if (!w.endsWith('?')) GEN[w] = 'f'; });
+  const AMBIG = new Set(['דרכים', 'דרכין', 'מימות', 'ימות']);
+  const genderOf = n => AMBIG.has(n) ? null : GEN[n] || (n.endsWith('ות') && n.length >= 4 ? 'f' : n.endsWith('ים') && n.length >= 4 ? 'm' : null);
+  function numbers(t) {
+    const out = [], re = /(?<![א-ת\u0591-\u05c7״׳"'])(ו?(?:[בלמכ])?ה?)(שני|שתי|שלשה|שלושה|שלש|שלוש|ארבעה|ארבע|חמשה|חמישה|חמש|ששה|שישה|שש|שבעה|שבע|תשעה|תשע|שלשת|שלושת|ארבעת|חמשת|ששת|שבעת|תשעת)\s+(ה?)([א-ת]{3,})(?![א-ת\u0591-\u05c7״׳"'])/g;
+    let m;
+    while ((m = re.exec(t))) {
+      const num = m[2], noun = m[4], g = genderOf(noun) || (m[3] && genderOf(m[3] + noun));
+      if (!g) continue;
+      if (g === 'f' && NUM_M[num]) { const s = m.index + m[1].length; out.push({ s, e: s + num.length, fix: NUM_M[num], kind: 'check', key: 'numGender:' + num + ' ' + noun, why: he() ? `״${noun}״ לשון נקבה, ולכן ״${NUM_M[num]}״.` : `“${noun}” is feminine, so the number is “${NUM_M[num]}”.` }); }
+      else if (g === 'm' && NUM_F[num]) { const s = m.index + m[1].length; out.push({ s, e: s + num.length, fix: NUM_F[num], kind: 'check', key: 'numGender:' + num + ' ' + noun, why: he() ? `״${noun}״ לשון זכר, ולכן ״${NUM_F[num]}״.` : `“${noun}” is masculine, so the number is “${NUM_F[num]}”.` }); }
+    }
+    return out;
+  }
   // Long sentences count toward presentation.
   function longSentences(t) {
     const out = [], re = /[^.!?:\n]+[.!?:]?/g; let m;
@@ -202,6 +222,6 @@ const Coach = (() => {
     return { sentences: out, pct, main, mainName: main ? pick(CL_NAME[main]) : '', names: Object.fromEntries(CL.map(c => [c, pick(CL_NAME[c])])), items: flagged };
   }
 
-  return { family, lesson, name, score, record, summary, choices, longSentences, countWords, loadStyle, styleOf, get styleReady() { return !!SM; } };
+  return { family, lesson, name, numbers, score, record, summary, choices, longSentences, countWords, loadStyle, styleOf, get styleReady() { return !!SM; } };
 })();
 if (typeof module !== 'undefined') module.exports = Coach;
