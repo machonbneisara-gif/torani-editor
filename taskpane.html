@@ -94,6 +94,26 @@ details.all>summary{cursor:pointer;min-height:36px;display:flex;align-items:cent
 .set .chk input{width:18px;height:18px;accent-color:var(--navy)}
 .set .ig{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
 .set .credit{font-size:12px;color:var(--faint);margin-top:12px}
+.lesson{margin:0 0 10px;padding:9px 11px;border-radius:9px;background:var(--hover,#f1f3f7);font-size:13px}
+.lesson b{display:block;font-size:12px;margin-bottom:3px}
+.lesson p{margin:4px 0}
+.lesson .ex{display:flex;flex-wrap:wrap;gap:4px 12px}
+.lesson .ok{color:var(--ok)}.lesson .no{color:var(--err);text-decoration:line-through}
+.lesson .tip{color:var(--soft)}
+.scorebox{margin:0 0 8px;border:1px solid var(--line);border-radius:10px;padding:0 10px}
+.scorebox summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:6px;font-weight:700}
+.scorebox summary b{font-size:18px}
+.scorebox summary small{font-weight:400;color:var(--soft)}
+.bar{display:grid;grid-template-columns:86px 1fr 28px;align-items:center;gap:6px;margin:5px 0;font-size:12.5px}
+.bar i{height:7px;border-radius:4px;background:linear-gradient(90deg,var(--ok) var(--v),var(--line) var(--v))}
+.bar b{text-align:end}
+.bnote{margin:-2px 0 5px;font-size:11.5px;color:var(--soft)}
+.styleline{margin:8px 0 10px;font-size:12.5px;color:var(--soft)}
+.prof ol{padding-inline-start:18px;margin:6px 0}
+.prof li{margin:3px 0;font-size:13px}
+.prof .tr{font-size:11.5px;color:var(--soft);margin-inline-start:6px}
+.prof .learn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;font-size:13px}
+.prof .note{font-size:12px;color:var(--faint)}
 .foot{font-size:12px;color:var(--faint);padding:6px 14px;border-top:1px solid var(--line)}
 #toast{position:fixed;left:10px;right:10px;bottom:10px;background:#18202e;color:#fff;padding:8px 12px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;font-size:13px}
 #toast.on{opacity:1}
@@ -105,6 +125,7 @@ details.all>summary{cursor:pointer;min-height:36px;display:flex;align-items:cent
   <img src="assets/icon-32.png" alt="">
   <h1 id="h1">MBS Torani Magiah</h1>
   <button id="langbtn" aria-label="Switch language">עברית</button>
+  <button id="profbtn"><span id="lProf">My writing</span></button>
   <button id="setbtn">Settings</button>
 </header>
 <main id="main">
@@ -116,6 +137,7 @@ details.all>summary{cursor:pointer;min-height:36px;display:flex;align-items:cent
     <button class="primary wide" id="checkbtn" disabled></button>
     <div id="results" hidden>
       <div class="sum" id="sum"><b id="total"></b><span id="totlbl"></span><button class="ghost" id="recheck"></button></div>
+      <details class="scorebox" id="scorebox" hidden><summary id="scoresum"></summary><div id="scoredet"></div></details>
       <div class="chips" id="chips"></div>
       <div id="cardbox"></div>
       <button class="primary wide" id="fixall" hidden></button>
@@ -132,6 +154,9 @@ details.all>summary{cursor:pointer;min-height:36px;display:flex;align-items:cent
     <label class="f"><span id="lSound"></span><select id="optsound"></select></label>
     <label class="chk"><input type="checkbox" id="optnotes"><span id="lNotes"></span></label>
     <label class="chk"><input type="checkbox" id="optunknown"><span id="lUnknown"></span></label>
+    <label class="chk"><input type="checkbox" id="optteach"><span id="lTeach"></span></label>
+    <label class="chk"><input type="checkbox" id="optmodern"><span id="lModern"></span></label>
+    <label class="chk"><input type="checkbox" id="optlong"><span id="lLong"></span></label>
     <div class="ig" id="mywords"></div>
     <div class="ig" id="ignored"></div>
     <h3 class="abouth" id="aboutH">About</h3>
@@ -139,12 +164,19 @@ details.all>summary{cursor:pointer;min-height:36px;display:flex;align-items:cent
     <p class="credit" id="credit"></p>
     <button class="primary" id="setdone"></button>
   </section>
+  <section class="set" id="profsec" hidden>
+    <h2 id="profH"></h2>
+    <div id="profbody"></div>
+    <button class="quiet" id="profclear"></button>
+    <button class="primary" id="profdone"></button>
+  </section>
 </main>
 <div class="foot"><span id="lexstat" role="status"></span><span class="tagline" id="tagline">A project of Machon Bnei Sara</span></div>
 <div id="toast" role="status"></div>
 <script src="msgs.js"></script>
 <script src="rules.js"></script>
 <script src="words.js"></script>
+<script src="coach.js"></script>
 <script src="taskpane.js"></script>
 </body>
 </html>

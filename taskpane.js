@@ -45,14 +45,23 @@
     sound: [['Match what the document uses most', 'Ashkenazi: Shabbos, mitzvos', 'Modern: Shabbat, mitzvot'], ['לפי מה שמופיע יותר במסמך', 'אשכנזי: Shabbos, mitzvos', 'מודרני: Shabbat, mitzvot']],
     lNotes: ['Offer full spellings for abbreviations', 'להציע כתיב מלא לראשי תיבות'],
     lUnknown: ['Mark words not found in the Torah library', 'לסמן מילים שלא נמצאו בספרות התורנית'],
+    lTeach: ['Teach mode: show a short lesson with each mark', 'מצב לימוד: להראות שיעור קצר עם כל הערה'], lModern: ['Point out modern words in Torani writing', 'לסמן מילים מודרניות בכתיבה תורנית'], lLong: ['Mark very long sentences', 'לסמן משפטים ארוכים מאוד'],
+    lesson: ['Lesson', 'שיעור'], score: ['Score', 'ציון'], roughScore: ['The text is short, so the score is rough.', 'הטקסט קצר, ולכן הציון משוער.'],
+    styleIs: [(m, p) => `Style: mostly ${m}. ${p}`, (m, p) => `סגנון: בעיקר ${m}. ${p}`], styleNone: ['Style: not enough Hebrew sentences to tell.', 'סגנון: אין מספיק משפטים בעברית כדי לקבוע.'],
+    prof: ['My writing', 'הכתיבה שלי'], profH: ['My writing profile', 'פרופיל הכתיבה שלי'], profEmpty: ['Proofread a few documents and your profile will show here: your most common mistakes, whether each is improving, and one thing to practise.', 'הגיהו כמה מסמכים והפרופיל שלכם יופיע כאן: הטעויות הנפוצות שלכם, אם כל אחת משתפרת, ודבר אחד לתרגל.'],
+    profSum: [(w, d, n) => `${w} words in ${d} document${d === 1 ? '' : 's'}, over ${n} day${n === 1 ? '' : 's'}.`, (w, d, n) => `${w} מילים ב־${d} מסמכים, במשך ${n} ימים.`], profTop: ['Your most common marks, per 1,000 words:', 'ההערות הנפוצות אצלכם, לכל 1,000 מילים:'],
+    better: ['improving', 'משתפר'], worse: ['more often lately', 'יותר לאחרונה'], same: ['steady', 'יציב'], practise: [n => `One thing to practise: ${n}.`, n => `דבר אחד לתרגל: ${n}.`],
+    learnedH: ['Your steady style:', 'הסגנון הקבוע שלכם:'], useIt: ['Use as my setting', 'לקבוע כהגדרה שלי'], setDone: ['Setting changed.', 'ההגדרה שונתה.'],
+    profLocal: ['Your profile stays on this computer.', 'הפרופיל נשמר במחשב הזה בלבד.'], profClear: ['Clear my profile', 'למחוק את הפרופיל'], profCleared: ['Profile cleared.', 'הפרופיל נמחק.'], back: ['Back', 'חזרה'],
     myWords: ['My dictionary:', 'המילון שלי:'], clear: ['Clear', 'לנקות'], ignoredN: [n => `${n} hidden marks`, n => `${n} הערות מוסתרות`], showAgain: ['Show again', 'להראות שוב'],
-    credit: ['The word check compares each word with about 454,000 words counted in Tanach, Mishnah, Talmud, halachah, midrash and more, from Sefaria’s free library.', 'בדיקת המילים משווה כל מילה לכ־454,000 מילים שנספרו בתנ״ך, במשנה, בתלמוד, בהלכה, במדרש ועוד, מהספרייה הפתוחה של ספריא.']
+    credit: ['The word check compares each word with about 454,000 words counted in Tanach, Mishnah, Talmud, halachah, midrash and more, from Sefaria’s free library. Style of language is judged from Sefaria’s texts and the OpenSubtitles Hebrew word counts by Hermit Dave (CC BY-SA 4.0).', 'בדיקת המילים משווה כל מילה לכ־454,000 מילים שנספרו בתנ״ך, במשנה, בתלמוד, בהלכה, במדרש ועוד, מהספרייה הפתוחה של ספריא. הסגנון נקבע לפי הטקסטים של ספריא ולפי ספירת המילים העבריות של OpenSubtitles מאת Hermit Dave (CC BY-SA 4.0).']
   };
   const VALS = { gm: ['״', '"', '”'], gr: ['׳', "'", '’'], qs: ['keep', 'straight', 'curly', 'low'], name: ['keep', 'short'], sound: ['', 'a', 'b'] };
   const KEY = 'toraniEditor:';
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(KEY + k)) ?? d; } catch { return d; } };
   const store = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
-  let opts = Object.assign({ lang: '', gm: '״', gr: '׳', qs: 'keep', name: 'keep', sound: '', notes: true, unknown: true }, load('opts', {}));
+  let opts = Object.assign({ lang: '', gm: '״', gr: '׳', qs: 'keep', name: 'keep', sound: '', notes: true, unknown: true, teach: false, modern: true, long: true }, load('opts', {}));
+  let profile = load('profile', null), lastStyle = null;
   let ignore = load('ignore', []), mine = load('words', []);
   let paras = [], starts = [], text = '', items = [], shown = [], sel = -1, filter = 'all', inWord = false, busy = false;
   const L = () => (opts.lang === 'he' ? 1 : 0);
@@ -68,9 +77,9 @@
     $('#introH').textContent = t('introH'); $('#introP').textContent = t('introP');
     $('#checkbtn').textContent = Words.ready ? t('check') : t('waitWords');
     $('#recheck').textContent = t('recheck'); $('#setH').textContent = t('setH'); $('#setdone').textContent = t('done');
-    for (const [id, k] of [['lLang', 'lLang'], ['lGm', 'lGm'], ['lGr', 'lGr'], ['lQs', 'lQs'], ['lName', 'lName'], ['lSound', 'lSound'], ['lNotes', 'lNotes'], ['lUnknown', 'lUnknown'], ['credit', 'credit']]) $('#' + id).textContent = t(k);
+    for (const [id, k] of [['lLang', 'lLang'], ['lGm', 'lGm'], ['lGr', 'lGr'], ['lQs', 'lQs'], ['lName', 'lName'], ['lSound', 'lSound'], ['lNotes', 'lNotes'], ['lUnknown', 'lUnknown'], ['lTeach', 'lTeach'], ['lModern', 'lModern'], ['lLong', 'lLong'], ['lProf', 'prof'], ['profH', 'profH'], ['profclear', 'profClear'], ['profdone', 'back'], ['credit', 'credit']]) $('#' + id).textContent = t(k);
     for (const k of ['gm', 'gr', 'qs', 'name', 'sound']) { const s = $('#opt' + k); s.innerHTML = UI[k][L()].map((l, i) => `<option value="${esc(VALS[k][i])}">${esc(l)}</option>`).join(''); s.value = opts[k]; }
-    $('#optlang').value = Msgs.lang; $('#optnotes').checked = opts.notes; $('#optunknown').checked = opts.unknown;
+    $('#optlang').value = Msgs.lang; $('#optnotes').checked = opts.notes; $('#optunknown').checked = opts.unknown; $('#optteach').checked = !!opts.teach; $('#optmodern').checked = opts.modern !== false; $('#optlong').checked = opts.long !== false;
     drawPrefs(); if (Words.ready) $('#lexstat').textContent = t('lexReady', Words.size.toLocaleString());
     if (text) recheckLocal();
   }
@@ -93,16 +102,19 @@
     const a = Rules.check(text, ro);
     const b = Words.check(text, { mine: new Set(mine), unknown: opts.unknown, gm: opts.gm }).filter(x => !a.some(y => y.kind !== 'note' && y.s < x.e && x.s < y.e));
     const ig = new Set(ignore);
-    items = [...a, ...b].sort((p, q) => p.s - q.s || q.e - p.e).filter(x => !ig.has(x.key + '|' + text.slice(x.s, x.e)));
+    lastStyle = Coach.styleReady ? Coach.styleOf(text) : null;
+    const ab = [...a, ...b], c = [...(opts.modern !== false && lastStyle ? lastStyle.items : []), ...(opts.long !== false ? Coach.longSentences(text) : [])].filter(x => !ab.some(y => y.kind !== 'note' && y.s < x.e && x.s < y.e));
+    items = [...ab, ...c].sort((p, q) => p.s - q.s || q.e - p.e).filter(x => !ig.has(x.key + '|' + text.slice(x.s, x.e)));
     for (const x of items) if (x.ktiv && Words.ready) x.more = Msgs.say('whyKtiv', x.ktiv[0], x.ktiv[1], Words.freq(x.ktiv[0]), Words.freq(x.ktiv[1]));
     shown = items.map((x, i) => i).filter(i => inFilter(items[i]));
     if (!shown.includes(sel)) sel = shown[0] ?? -1;
     draw();
   }
+  const docKey = () => { const u = (window.Office && Office.context && Office.context.document && Office.context.document.url) || text.slice(0, 120); let h = 0; for (const ch of u) h = (h * 31 + ch.charCodeAt(0)) | 0; return 'w' + (h >>> 0).toString(36); };
   const inFilter = x => filter === 'all' ? x.kind !== 'note' : x.kind === filter;
   async function checkDoc() {
     if (!inWord || busy) return; busy = true; $('#checkbtn').disabled = true; $('#checkbtn').textContent = t('checking');
-    try { await readDoc(); sel = -1; recheckLocal(); $('#intro').hidden = true; $('#checkbtn').hidden = true; $('#results').hidden = false; }
+    try { await readDoc(); sel = -1; recheckLocal(); profile = Coach.record(profile, docKey(), text, items); store('profile', profile); $('#intro').hidden = true; $('#checkbtn').hidden = true; $('#results').hidden = false; }
     catch (e) { toast(String(e?.message || e)); }
     finally { busy = false; $('#checkbtn').disabled = false; $('#checkbtn').textContent = t('check'); }
   }
@@ -132,7 +144,24 @@
     $('#chips').innerHTML = chips.length > 1 ? chips.map(([k, l]) => `<button class="k-${k}${filter === k ? ' on' : ''}" data-f="${k}" aria-pressed="${filter === k}">${t(l)} <i>${k === 'all' ? main : n(k)}</i></button>`).join('') : '';
     const fixable = items.filter(x => (x.kind === 'error' || x.kind === 'style') && x.fix != null).length;
     $('#fixall').hidden = fixable < 2; $('#fixall').textContent = t('fixAll', fixable);
-    drawCard(); drawList();
+    drawScore(); drawCard(); drawList();
+  }
+  function drawScore() {
+    const box = $('#scorebox'), sc = text.trim() ? Coach.score(text, items) : null;
+    box.hidden = !sc; if (!sc) return;
+    $('#scoresum').innerHTML = `${t('score')} <b>${sc.total}</b> <small>${esc(sc.label)}</small>`;
+    const bars = Object.values(sc.parts).map(p => `<div class="bar"><span>${esc(p.name)}</span><i style="--v:${p.score}%"></i><b>${p.score}</b></div>${p.note ? `<p class="bnote">${esc(p.note)}</p>` : ''}`).join('');
+    const st = lastStyle && lastStyle.main ? t('styleIs', lastStyle.mainName, Object.entries(lastStyle.pct).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${lastStyle.names[k]} ${v}%`).join(', ')) : Coach.styleReady ? t('styleNone') : '';
+    $('#scoredet').innerHTML = bars + (sc.rough ? `<p class="bnote">${t('roughScore')}</p>` : '') + (st ? `<p class="styleline">${esc(st)}</p>` : '');
+  }
+  function drawProfile() {
+    const sm = Coach.summary(profile), tr = { better: '↓ ' + t('better'), worse: '↑ ' + t('worse'), same: t('same') };
+    $('#profbody').innerHTML = `<div class="prof">${!sm ? `<p>${t('profEmpty')}</p>` : `<p>${t('profSum', sm.words.toLocaleString(), sm.docs, sm.days)}</p>
+      ${sm.top.length ? `<p>${t('profTop')}</p><ol>${sm.top.map(x => `<li>${esc(x.name)}: <b>${x.per1000}</b><span class="tr">${tr[x.trend]}</span></li>`).join('')}</ol>` : ''}
+      ${sm.practise ? `<p>${t('practise', esc(sm.practise))} ${esc(sm.tip)}</p>` : ''}
+      ${sm.learned.length ? `<p>${t('learnedH')}</p>${sm.learned.map(l => `<div class="learn"><span>${esc(l.text)}</span>${opts[l.opt] === l.value ? '' : `<button class="ghost" data-opt="${l.opt}" data-val="${esc(l.value)}">${t('useIt')}</button>`}</div>`).join('')}` : ''}`}
+      <p class="note">${t('profLocal')}</p></div>`;
+    $('#profclear').hidden = !sm;
   }
   function drawCard() {
     const box = $('#cardbox');
@@ -150,6 +179,7 @@
       <p class="ctx">${snippet(x)}</p>
       ${x.fix != null ? `<p class="sugg"><span class="from">${from}</span><span class="arrow">${L() ? '←' : '→'}</span><span class="to">${to}</span></p>` : ''}
       <p class="why">${esc(x.why)}${x.fix == null && x.kind !== 'note' ? ' ' + t('noAuto') : ''}</p>
+      ${opts.teach ? (l => l ? `<div class="lesson"><b>${t('lesson')}: ${esc(l.title)}</b><p>${esc(l.rule)}</p>${l.right || l.wrong ? `<p class="ex">${l.right ? `<span class="ok" dir="auto">✓ ${esc(l.right)}</span>` : ''}${l.wrong ? `<span class="no" dir="auto">${esc(l.wrong)}</span>` : ''}</p>` : ''}${l.tip ? `<p class="tip">${esc(l.tip)}</p>` : ''}</div>` : '')(Coach.lesson(x)) : ''}
       ${x.more ? `<details class="more"><summary>${t('why')}</summary><p>${esc(x.more)}</p></details>` : ''}
       ${x.alts ? `<p class="more">${t('replaceWith')}</p><div class="alts">${x.alts.map((a, i) => `<button data-alt="${i}" dir="rtl">${esc(a)}</button>`).join('')}</div>` : ''}
       <div class="cacts">${x.fix != null ? `<button class="primary" data-act="fix">${t('fix')}</button>` : ''}<button class="${x.fix != null ? 'ghost' : 'primary'}" data-act="next">${x.kind === 'note' ? t('keepAbbr') : x.fix != null ? t('skip') : t('next')}</button>${x.kind !== 'note' ? `<button class="quiet" data-act="ign">${t('ignore')}</button>` : ''}${x.word ? `<button class="quiet" data-act="add">${t('add')}</button>` : ''}</div>
@@ -221,12 +251,19 @@
   $('#checkbtn').onclick = checkDoc;
   $('#recheck').onclick = checkDoc;
   $('#langbtn').onclick = () => setOpt('lang', L() ? 'en' : 'he');
-  $('#setbtn').onclick = () => { $('#home').hidden = true; $('#settings').hidden = false; };
+  $('#setbtn').onclick = () => { $('#home').hidden = true; $('#profsec').hidden = true; $('#settings').hidden = false; };
   $('#setdone').onclick = () => { $('#settings').hidden = true; $('#home').hidden = false; };
   $('#optlang').onchange = e => setOpt('lang', e.target.value);
   for (const k of ['gm', 'gr', 'qs', 'name', 'sound']) $('#opt' + k).onchange = e => setOpt(k, e.target.value);
   $('#optnotes').onchange = e => setOpt('notes', e.target.checked);
   $('#optunknown').onchange = e => setOpt('unknown', e.target.checked);
+  $('#optteach').onchange = e => setOpt('teach', e.target.checked);
+  $('#optmodern').onchange = e => setOpt('modern', e.target.checked);
+  $('#optlong').onchange = e => setOpt('long', e.target.checked);
+  $('#profbtn').onclick = () => { drawProfile(); $('#home').hidden = true; $('#settings').hidden = true; $('#profsec').hidden = false; };
+  $('#profdone').onclick = () => { $('#profsec').hidden = true; $('#home').hidden = false; };
+  $('#profbody').onclick = e => { const b = e.target.closest('[data-opt]'); if (!b) return; setOpt(b.dataset.opt, b.dataset.val); drawProfile(); toast(t('setDone')); };
+  $('#profclear').onclick = () => { profile = null; store('profile', null); drawProfile(); toast(t('profCleared')); };
   $('#mywords').onclick = e => { if (e.target.id === 'clrwords') { mine = []; store('words', mine); drawPrefs(); if (text) recheckLocal(); } };
   $('#ignored').onclick = e => { if (e.target.id === 'unign') { ignore = []; store('ignore', ignore); drawPrefs(); if (text) recheckLocal(); } };
   $('#chips').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; sel = -1; recheckLocal(); };
@@ -254,6 +291,7 @@
     if (!inWord) { $('#introP').textContent = t('noWord'); }
     (async () => {
       try {
+        fetch('style.json').then(r => r.ok ? r.json() : Promise.reject()).then(m => { Coach.loadStyle(m); if (text) recheckLocal(); }).catch(() => {});
         const r = await fetch('words.txt'); if (!r.ok) throw 0;
         const n = Words.load(await r.text());
         $('#lexstat').textContent = t('lexReady', n.toLocaleString());
